@@ -124,8 +124,13 @@ packages = ["{PKG}"]
         if re.search(CLOSED_REF, td.read_text()):
             sys.exit(f"{td.name} still depends on the closed part")
     shutil.copy(REPO / "tools" / "public-README.md", out / "README.md")
-    shutil.copy(REPO / "tools" / "public-LICENSE", out / "LICENSE")
+    shutil.copy(REPO / "tools" / "public-LICENSE", out / "LICENSE")       # MIT, where GitHub looks for it
     shutil.copy(REPO / "tools" / "public-SECURITY.md", out / "SECURITY.md")
+    shutil.copy(REPO / "tools" / "public-NOTICE", out / "NOTICE")         # what each licence asks for; the name
+    shutil.copy(REPO / "tools" / "public-CITATION.cff", out / "CITATION.cff")
+    (out / "LICENSES").mkdir(exist_ok=True)                               # full texts of both licences
+    for lic in sorted((REPO / "tools" / "public-LICENSES").iterdir()):
+        shutil.copy(lic, out / "LICENSES" / lic.name)
 
     problems = []
     for p in sorted(out.rglob("*")):

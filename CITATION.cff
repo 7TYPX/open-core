@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+title: "7TYPX Research: open core"
+abstract: >-
+  Security reports from the 7TYPX laboratory, the code and data that reproduce
+  every number in them, and the program that verifies 7TYPX signatures
+  (Ed25519 and ML-DSA-65).
+type: software
+authors:
+  - name: "7TYPX Research"
+    website: "https://7typx.com"
+    email: hello@7typx.com
+repository-code: "https://github.com/7TYPX/open-core"
+url: "https://7typx.com"
+license: MIT
+license-url: "https://github.com/7TYPX/open-core/blob/main/LICENSES/MIT.txt"
+keywords:
+  - bitcoin
+  - cryptography
+  - post-quantum
+  - differential testing
+  - reproducible research
+message: >-
+  If you use this material, please cite it. The documents (reports, STD-001)
+  are under CC BY 4.0, which requires attribution; the code is under MIT.
+references:
+  - type: report
+    title: "Electrum: key protection at rest, seed entropy and quantum exposure"
+    authors:
+      - name: "7TYPX Research"
+    year: 2026
+    url: "https://7typx.com/reports/r-001"
+    license: CC-BY-4.0
+    notes: "R-001, version 1.3, signed by the 7TYPX working keys"
+  - type: report
+    title: "Electrum: differential testing of the new script interpreter"
+    authors:
+      - name: "7TYPX Research"
+    year: 2026
+    url: "https://7typx.com/reports/r-002"
+    license: CC-BY-4.0
+    notes: "R-002, version 1.5, signed by the 7TYPX working keys"

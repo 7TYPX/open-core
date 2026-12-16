@@ -1,0 +1,38 @@
+7TYPX Research
+Copyright (c) 2026 7TYPX Research
+https://7typx.com
+
+This repository carries two licences.
+
+  Code, test corpora and configuration .......... MIT              LICENSES/MIT.txt
+  Reports, STD-001 and the other documents ...... CC BY 4.0        LICENSES/CC-BY-4.0.txt
+
+Both are free licences: you may use this material, including commercially, without
+asking us and without paying us. Each one asks for one thing in return.
+
+MIT asks you to keep the copyright line and the licence text with any copy or
+substantial portion of the code you distribute.
+
+CC BY 4.0 asks you to credit us whenever you use or adapt a document: name
+7TYPX Research, link to the source, state the licence, and say if you changed
+anything. A citable form is in CITATION.cff. In running text this is enough:
+
+  7TYPX Research, "<title of the report>", <year>. https://7typx.com
+  Licensed under CC BY 4.0.
+
+What the licences do not give you is the name. "7TYPX" and the 7TYPX wordmark are
+ours. Use them to say where something came from or to cite us; do not use them as
+the name of your own fork, product or service, and do not present modified material
+in a way that suggests we published or endorsed it. Our reports carry detached
+signatures (*.sig.json) made by our keys, so anyone can tell an original from a
+copy: see "Check a signature" in README.md.
+
+The signatures cover the bytes of the files they are attached to. Editing a signed
+document invalidates its signature, which is the intended behaviour; distribute
+changes as your own derived work and say what you changed, as CC BY 4.0 requires.
+
+Not covered here: the 7TYPX address database, the collectors that build it and the
+paid services. They are not in this repository. OPEN-CORE.md says where the line
+runs and why.
+
+Questions about use beyond these terms: hello@7typx.com.

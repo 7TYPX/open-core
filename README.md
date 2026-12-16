@@ -28,4 +28,17 @@ Signatures (`*.sig.json`) are attached to each release.
 
 Each report has a "Reproduction" section with the exact commands.
 
-Security issues: see `SECURITY.md`. Code: MIT. Reports and STD-001: CC BY 4.0.
+## Using this material
+
+Both licences are free: use it, including commercially, without asking us and without paying us.
+
+| Part | Licence | Full text | What it asks |
+|---|---|---|---|
+| Code, corpora, configuration | MIT | `LICENSES/MIT.txt` | keep the copyright line and the licence with any copy you distribute |
+| Reports, STD-001, other documents | CC BY 4.0 | `LICENSES/CC-BY-4.0.txt` | credit 7TYPX Research, link to the source, name the licence, say what you changed |
+
+`CITATION.cff` has a citable form. `NOTICE` has the details, including the one thing the
+licences do not give you: the 7TYPX name and wordmark are ours, so cite us by name but do
+not label your own fork or service 7TYPX.
+
+Security issues: see `SECURITY.md`.
