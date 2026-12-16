@@ -1,0 +1,4 @@
+Contact: mailto:security@7typx.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en, ru
+Canonical: https://7typx.com/.well-known/security.txt

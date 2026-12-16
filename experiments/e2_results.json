@@ -1,0 +1,29 @@
+{
+ "m1_log2_valid_seeds": 119.90618598263192,
+ "m1_selection_bias_loss_bits": 0.6099488636120962,
+ "m1_effective_entropy_bits": 119.29623711901984,
+ "m2_reduced_space_bits": 22,
+ "m2_num_valid": 1070,
+ "m2_log2_num_valid": 10.06339508128851,
+ "m2_exact_selection_entropy": 9.428175096347593,
+ "m2_measured_loss_bits": 0.6352199849409175,
+ "m3_samples": 300000,
+ "m3_prefix_freq": {
+  "01": 0.004083333333333333,
+  "100": 0.00017333333333333334,
+  "101": 0.0003,
+  "102": 0.00025
+ },
+ "m3_prefix_expected": {
+  "01": 0.00390625,
+  "100": 0.000244140625,
+  "101": 0.000244140625,
+  "102": 0.000244140625
+ },
+ "m3_bip39_valid_freq": 0.06281,
+ "m3_mean_nonce_steps": 3551.983333333333,
+ "m3_expected_nonce_steps": 4369.066666666667,
+ "m3_make_seed_word_counts": [
+  12
+ ]
+}

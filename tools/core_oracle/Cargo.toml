@@ -1,0 +1,7 @@
+[package]
+name = "core_oracle"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+bitcoinconsensus = "=0.106.0" # bundles Bitcoin Core 26.0 (crate version 0.106.0+26.0)
+hex = "0.4"

@@ -1,0 +1,12 @@
+{
+ "format": "7typx-trust",
+ "version": 1,
+ "required_algs": [
+  "ed25519",
+  "ml-dsa-65"
+ ],
+ "seq": 0,
+ "fingerprint": "7TYPX-SH59-WVU8-C4H9-LEQG-VVJ3-9GHM-QYDD-83AX",
+ "history": [],
+ "revoked": []
+}

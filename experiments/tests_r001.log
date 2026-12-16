@@ -1,0 +1,30 @@
+# electrum 0e21e25cb51df534788b5ba44c41d80d602377cf (clean: 0 changes), Python 3.13.18, 2026-12-07T12:04:43Z
+# command (in the electrum checkout): python3 -m pytest -q -p no:cacheprovider tests/test_mnemonic.py tests/test_bitcoin.py tests/test_storage_upgrade.py tests/test_lntransport.py
+.......................... [ 17%]
+........FF.............................................................. [ 65%]
+...................................................                   [100%]
+=================================== FAILURES ===================================
+_____________________ Test_bitcoin.test_pyaes_is_available _____________________
+
+self = <tests.test_bitcoin.Test_bitcoin testMethod=test_pyaes_is_available>
+
+    def test_pyaes_is_available(self):
+        # we want the unit testing framework to test with pyaes available.
+>       self.assertTrue(bool(crypto.HAS_PYAES))
+E       AssertionError: False is not true
+
+tests/test_bitcoin.py:166: AssertionError
+_________________ Test_bitcoin.test_pycryptodomex_is_available _________________
+
+self = <tests.test_bitcoin.Test_bitcoin testMethod=test_pycryptodomex_is_available>
+
+    def test_pycryptodomex_is_available(self):
+        # we want the unit testing framework to test with pycryptodomex available.
+>       self.assertTrue(bool(crypto.HAS_CRYPTODOME))
+E       AssertionError: False is not true
+
+tests/test_bitcoin.py:158: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_bitcoin.py::Test_bitcoin::test_pyaes_is_available - Asserti...
+FAILED tests/test_bitcoin.py::Test_bitcoin::test_pycryptodomex_is_available
+2 failed, 147 passed, 49 subtests passed in 3.22s

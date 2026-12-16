@@ -1,0 +1,1642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>7TYPX Research</title>
+<meta name="description" content="Independent cryptographic security research: Bitcoin wallet software, post-quantum exposure of crypto funds, reproducible methods.">
+<meta name="theme-color" content="#050507">
+<style>
+/* 7TYPX Research, design system v2 (2026-12-16)
+   IDEA    a research instrument: near-black ground, light "evidence plates" for what matters most, one blue signal colour for action
+   LEVELS  1 light plate (primary fact)  2 raised dark surface (content)  3 hairline outline (context)
+   TYPE    Archivo variable: condensed heavy for headlines, wide for labels; Space Mono for data. Both OFL, bundled
+   MOTION  one easing (expo out); arrivals on scroll; counters; nothing moves for prefers-reduced-motion
+   ACCESS  all text pairs keep WCAG AA; content is complete without JS */
+@font-face{font-family:"Archivo";src:url(fonts/Archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Space Mono";src:url(fonts/SpaceMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Space Mono";src:url(fonts/SpaceMono-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:dark;
+  --bg:#050507;--surface:#0F0F14;--surface2:#17171F;--field:#08080B;
+  --text:#F4F4EF;--muted:#ABABB9;--dim:#6C6C7E;--line:rgba(244,244,239,.09);--line2:rgba(244,244,239,.2);
+  --plate:#ECECE3;--plate2:#DADAD0;--ink:#09090C;--ink2:#46464F;--iline:rgba(9,9,12,.14);
+  --sig:#5B8CFF;--pink:#FF5A5F;--violet:#B36CF5;--blue:#7FA6F8;--cyan:#5FE0EE;--green:#4FD8C4;--warn:#FFC145;--accent:var(--sig);
+  --grad:linear-gradient(90deg,var(--sig),var(--cyan));
+  --font-display:"Archivo","Helvetica Neue",Arial,sans-serif;--font-mono:"Space Mono",ui-monospace,Consolas,monospace;
+  --max:1440px;--g:clamp(18px,4.2vw,64px);--sec:clamp(88px,11vw,176px);--r:12px;--R:22px;--gap:clamp(12px,1.4vw,18px);
+  --ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--font-display);overflow-x:clip;-webkit-font-smoothing:antialiased;touch-action:pan-y pinch-zoom;text-rendering:optimizeLegibility}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(60vw 50vh at 85% -10%,rgba(91,140,255,.07),transparent 70%),radial-gradient(50vw 60vh at -10% 30%,rgba(95,224,238,.05),transparent 70%)}
+a{color:inherit;text-decoration-color:var(--dim);text-underline-offset:.2em}
+a:hover{text-decoration-color:var(--sig)}
+::selection{background:var(--sig);color:var(--ink)}
+:focus-visible{outline:2px solid var(--sig);outline-offset:3px;border-radius:4px}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-feature-settings:"liga" 0,"calt" 0}
+.meta,.cap{font:400 12px/1.6 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.dot{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--pink);margin:0 8px 0 0;vertical-align:.08em}
+.dot.c{background:var(--cyan)}.dot.g{background:var(--green)}.dot.v{background:var(--violet)}.dot.a{background:var(--sig)}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.outline{color:transparent;-webkit-text-stroke:2px var(--text)}
+.wrap{padding-left:max(var(--g),env(safe-area-inset-left,0px),calc((100% - var(--max)) / 2));padding-right:max(var(--g),env(safe-area-inset-right,0px),calc((100% - var(--max)) / 2))}
+#field{position:absolute;left:0;top:0;pointer-events:none;z-index:0}
+header,main,footer,.ticker{position:relative;z-index:1}
+.arrow{display:inline-block;transition:transform .4s var(--ease)}
+a:hover .arrow,.card:hover .arrow{transform:translateX(4px)}
+
+/* scroll progress */
+.prog{position:fixed;left:0;right:0;top:0;height:2px;z-index:40;background:var(--sig);transform-origin:left;transform:scaleX(0);pointer-events:none}
+
+/* top bar: one floating pill */
+.topbar{position:sticky;top:0;z-index:30;padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:12px}
+.top{display:flex;align-items:center;gap:8px 20px;padding:8px 8px 8px 20px;background:rgba(10,10,14,.7);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid var(--line2);border-radius:999px;box-shadow:0 20px 50px -30px rgba(0,0,0,.9)}
+.mark{display:inline-flex;align-items:center;gap:10px;text-decoration:none;flex:none}
+.mark img{display:block;width:88px;height:16px}
+.mark span{font:400 11px/1 var(--font-mono);letter-spacing:.22em;color:var(--muted)}
+.top nav{margin-left:auto}
+nav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0}
+nav a{font:400 11.5px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--muted);padding:11px 14px;display:inline-block;border-radius:999px;transition:color .25s,background .25s}
+nav a:hover{color:var(--text);background:var(--surface2)}
+nav a[aria-current=true]{color:var(--ink);background:var(--plate)}
+.cta{display:inline-flex;align-items:center;gap:10px;flex:none;font:700 12px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--sig);text-decoration:none;padding:13px 18px;border-radius:999px;transition:transform .3s var(--ease),box-shadow .3s}
+.cta:hover{box-shadow:0 0 0 6px rgba(91,140,255,.16)}
+.cta i{width:7px;height:7px;border-radius:50%;background:var(--ink)}
+
+/* hero */
+.hero{padding-top:clamp(40px,7vw,112px);padding-bottom:clamp(56px,7vw,104px)}
+.stage{display:grid;gap:clamp(32px,4vw,64px);margin-top:clamp(40px,5vw,72px)}
+.claim{container-type:inline-size}
+@media (min-width:1100px){.stage{grid-template-columns:minmax(0,1fr) 368px;align-items:start}.proof{position:sticky;top:96px}}
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.kicker span{display:inline-flex;align-items:center;gap:8px;font:400 11.5px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text);border:1px solid var(--line2);border-radius:999px;padding:9px 14px;background:rgba(15,15,20,.6)}
+.kicker span:first-child{background:var(--plate);color:var(--ink);border-color:var(--plate)}
+.kicker i{width:7px;height:7px;border-radius:50%;background:var(--sig);box-shadow:0 0 0 4px rgba(91,140,255,.18)}
+.kicker span:first-child i{background:var(--ink);box-shadow:none}
+h1{margin:28px 0 0;font:850 clamp(2.6rem,8.6cqi,11.5rem)/.84 var(--font-display);font-stretch:68%;letter-spacing:-.018em;text-transform:uppercase}
+h1 .ln{display:block;overflow:hidden;padding:.04em 0 .02em;margin-bottom:-.02em}
+h1 .ln>span{display:inline-block}
+h1 .hl{position:relative;display:inline-block;color:var(--ink);padding:0 .1em;margin-left:.04em;isolation:isolate}
+h1 .hl::before{content:"";position:absolute;inset:.04em 0 .02em;background:var(--sig);border-radius:.06em;z-index:-1;transform-origin:left}
+.lede{font-size:clamp(18px,1.5vw,22px);line-height:1.5;color:var(--text);max-width:56ch;margin:30px 0 0}
+.console{margin-top:0}
+.lede b{font-weight:600;color:var(--text);box-shadow:inset 0 -.32em 0 rgba(91,140,255,.5)}
+
+/* console: the two free checks */
+.console{background:linear-gradient(180deg,#14141B,#0D0D12);border:1px solid var(--line2);border-radius:var(--R);position:relative;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 50px 120px -50px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.6)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 10px 0;padding:6px;background:var(--field);border:1px solid var(--line);border-radius:16px}
+.tab{appearance:none;background:none;border:0;color:var(--muted);text-align:left;padding:14px 16px;cursor:pointer;position:relative;display:grid;gap:4px;font:inherit;border-radius:11px;transition:background .35s var(--ease),color .35s}
+.tab b{font:750 clamp(16px,1.5vw,20px)/1.2 var(--font-display);font-stretch:100%;color:inherit;display:flex;align-items:center}
+.tab small{font:400 11px/1.5 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:inherit;opacity:.8}
+.tab[aria-selected=true]{color:var(--ink);background:var(--plate);box-shadow:0 10px 30px -14px rgba(0,0,0,.8)}
+.tab:hover:not([aria-selected=true]){color:var(--text);background:var(--surface2)}
+.tq,.pq{--acc:var(--cyan)}.tr,.pr{--acc:var(--pink)}
+.tq .dot{background:var(--cyan)}.tr .dot{background:var(--pink)}
+.tab[aria-selected=true] .dot{background:var(--ink)}
+.panel{padding:clamp(22px,3.2vw,44px)}
+.panel[hidden]{display:none}
+.no-tabs .tabs{display:none}
+.no-tabs .panel+.panel{border-top:1px solid var(--line)}
+.panel h2{font:850 clamp(1.7rem,3vw,2.6rem)/1 var(--font-display);font-stretch:80%;letter-spacing:-.01em;margin:14px 0 12px;text-transform:none}
+.panel .intro{color:var(--muted);margin:0 0 26px;max-width:66ch}
+.pmeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 0;margin:0}
+.pmeta>span:not(.badge)+span::before{content:"·";margin:0 8px}
+.panel .badge{font:700 11px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--sig);padding:7px 9px;border-radius:6px;margin-right:10px}
+.panel label.meta{display:block;margin-bottom:10px}
+.qrow{display:flex;gap:8px;align-items:stretch}
+.field{flex:1;display:flex;align-items:center;background:var(--field);border:1.5px solid var(--line2);border-radius:14px;transition:border-color .2s,box-shadow .3s}
+.field:focus-within{border-color:var(--acc);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 20%,transparent)}
+#qin,#rin{flex:1;width:100%;background:transparent;border:0;color:var(--text);font:400 clamp(15px,1.4vw,18px)/1.3 var(--font-mono);padding:19px 18px;outline:none;letter-spacing:.01em;font-feature-settings:"liga" 0}
+#qin::placeholder,#rin::placeholder{color:#7E7E92}
+#qgo,#rgo{background:var(--sig);color:var(--ink);border:0;border-radius:14px;font:700 12.5px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;padding:0 26px;cursor:pointer;white-space:nowrap;transition:box-shadow .3s,transform .15s}
+#qgo:hover,#rgo:hover{box-shadow:0 0 0 6px rgba(91,140,255,.16)}#qgo:active,#rgo:active{transform:scale(.97)}
+.qex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 0}
+.qex .meta{margin-right:6px;font-size:11px}
+.qex button,.qseg label{font:400 12.5px/1 var(--font-mono);color:var(--text);background:var(--surface2);border:1px solid var(--line2);border-radius:999px;padding:9px 14px;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.qex button:hover,.qseg label:hover{border-color:var(--acc);color:var(--text)}
+.qpriv{font-size:14.5px;line-height:1.55;color:var(--muted);margin:18px 0 0;max-width:72ch;position:relative;padding-left:22px}
+.qpriv::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(79,216,196,.14)}
+.qwarn{border:1px solid rgba(255,193,69,.5);border-radius:var(--r);padding:16px;color:var(--text);background:rgba(255,193,69,.08);margin:16px 0 0}
+.rfoot{font-size:13.5px}
+.rfoot::before{background:var(--dim);box-shadow:none}
+.swap{display:inline-flex;margin-top:16px;font:400 11.5px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text);background:none;border:1px solid var(--line2);border-radius:999px;padding:10px 16px;cursor:pointer}
+.swap:hover{border-color:var(--sig)}
+.swap[hidden]{display:none}
+
+/* results */
+#qout:empty,#rout:empty{display:none}
+#qout,#rout{margin-top:30px;background:var(--field);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.4vw,30px);position:relative;overflow:hidden}
+#qout::before,#rout::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--lv)}
+#qout{--lv:var(--green)}
+#qout.q1{--lv:var(--warn)}#qout.q2,#qout.q3{--lv:var(--pink)}#qout.qu{--lv:var(--muted)}
+#rout{--lv:var(--dim)}
+#rout.r0{--lv:var(--green)}#rout.r1,#rout.r2{--lv:var(--warn)}#rout.r3{--lv:var(--pink)}
+.qscale{list-style:none;margin:0 0 24px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.qscale li{font:400 11.5px/1.35 var(--font-mono);color:var(--muted);padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);transition:all .5s var(--ease)}
+.qscale li b{display:block;font:700 15px/1.2 var(--font-mono);color:var(--text)}
+.qscale li.on{background:var(--lv);border-color:var(--lv);color:var(--ink)}
+.qscale li.on b{color:var(--ink)}
+.qhead{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;margin-bottom:8px}
+.qhead strong{font:850 clamp(52px,6.4vw,96px)/.85 var(--font-display);font-stretch:75%;color:var(--lv)}
+.qhead span{font:700 clamp(20px,2vw,27px)/1.2 var(--font-display);max-width:24ch}
+.qtype{margin:0 0 16px}
+.qask{border:0;margin:0 0 16px;padding:0}
+.qask legend{font-weight:600;margin-bottom:8px;padding:0}
+.qseg{display:flex;flex-wrap:wrap;gap:8px}
+.qseg input{position:absolute;opacity:0;width:1px;height:1px}
+.qseg input:checked+label{color:var(--ink);background:var(--plate);border-color:var(--plate)}
+.qseg input:focus-visible+label{outline:2px solid var(--sig);outline-offset:2px}
+.qoff{display:flex;gap:8px;align-items:flex-start;font-size:15px;color:var(--muted);margin:0 0 24px;cursor:pointer}
+.qoff input{accent-color:var(--sig);margin-top:6px;width:18px;height:18px}
+.qcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qcols>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.qcols h3{font:400 11.5px/1.5 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.qcols ul,.qcols ol{margin:0;padding-left:16px}
+.qcols li{margin:0 0 8px;font-size:15.5px}
+.qcols .wide{grid-column:1/-1}
+.qcols .lim li{color:var(--muted)}
+.qmeth{margin-top:24px;letter-spacing:.06em;text-transform:none;font-size:12.5px}
+.rnet{margin:24px 0 0;padding-top:24px;border-top:1px solid var(--line)}
+.rnet:first-of-type{margin-top:0}
+.rnet .qhead strong{font-size:clamp(44px,5vw,72px)}
+.rnet>.meta{margin:0 0 8px}
+.qcols .rwhy{list-style:none;margin:0;padding:0}
+.raddr{font-size:13.5px;color:var(--muted);overflow-wrap:anywhere;margin:0 0 16px}
+.rwhy li{padding:16px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.rwhy li:first-child{padding-top:0}
+.rwhy li:last-child{border-bottom:0;padding-bottom:0}
+.rwhy .tag{display:inline-block;font:700 10.5px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--lv);border-radius:4px;padding:2px 8px;margin:0 8px 8px 0}
+.rev{display:block;font:12.5px/1.5 var(--font-mono);color:var(--muted);overflow-wrap:anywhere;margin-top:8px;font-feature-settings:"liga" 0}
+.rev a{color:var(--muted)}.rev a:hover{color:var(--text)}
+.verified{display:inline-flex;align-items:center;gap:10px;margin:24px 0 0;font:700 11.5px/1.3 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);background:var(--green);border-radius:999px;padding:8px 16px 8px 8px}
+.verified::before{content:"✓";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--green);font-size:12px}
+
+.hint{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;margin-top:22px}
+.hint button{font:400 11.5px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text);background:rgba(15,15,20,.7);border:1px solid var(--line2);border-radius:999px;padding:10px 16px;cursor:pointer;transition:border-color .2s}
+.hint button:hover{border-color:var(--sig)}
+.touch .when-mouse,.mouse .when-touch{display:none}
+.src{margin:0;font-size:11px}
+
+/* proof column: what stands behind every answer */
+.proof{display:grid;gap:12px;align-content:start}
+.pcard{position:relative;background:rgba(15,15,20,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:var(--R);padding:22px 24px 20px;overflow:hidden}
+.pcard::after{content:"";position:absolute;left:24px;right:24px;bottom:0;border-bottom:1px dashed var(--line2)}
+.pstat{display:inline-flex;align-items:center;gap:10px;margin:0;color:var(--text);letter-spacing:.12em;border:1px solid var(--line2);border-radius:999px;padding:7px 12px 7px 10px}
+.pstat i{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
+.pstat.ok{color:var(--ink);background:var(--green);border-color:var(--green)}
+.pstat.ok i{background:var(--ink)}
+.pstat.busy i{background:var(--cyan);animation:blink 1s steps(2) infinite}
+.pstat.bad i{background:var(--warn)}
+.ptitle{font:800 21px/1.15 var(--font-display);font-stretch:85%;text-transform:none;letter-spacing:0;margin:16px 0 10px}
+.plist{margin:0;display:grid}
+.plist div{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.plist dt{font:400 10.5px/1.9 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.plist dd{margin:0;font:400 13px/1.6 var(--font-mono);color:var(--text);overflow-wrap:anywhere;font-feature-settings:"liga" 0}
+.plist dd a{text-decoration-color:var(--line2)}
+.pnote{margin:10px 0 6px;font-size:13px;line-height:1.5;color:var(--muted)}
+.figs{display:grid;background:var(--plate);color:var(--ink);border-radius:var(--R);overflow:hidden}
+.figs div{padding:16px 22px;display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:14px}
+.figs div+div{border-top:1px solid var(--iline)}
+.figs strong{font:850 28px/1 var(--font-display);font-stretch:75%;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+.figs span{color:var(--ink2);font-size:12.5px;line-height:1.45}
+@keyframes blink{50%{opacity:.25}}
+.inspect{position:fixed;z-index:35;right:max(var(--g),calc((100% - var(--max)) / 2));top:110px;width:min(460px,calc(100% - 32px));background:rgba(15,15,20,.96);border:1px solid var(--line2);border-radius:var(--R);padding:18px 24px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.9)}
+.inspect .id{font:13px/1.55 var(--font-mono);color:var(--sig);overflow-wrap:anywhere;margin:8px 0 16px;font-feature-settings:"liga" 0}
+.inspect p{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.inspect .row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px}
+.inspect a{font-size:15px}
+.inspect button{background:none;border:0;color:var(--muted);font:400 12px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:8px 0}
+.inspect .timer{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line);overflow:hidden}
+.inspect .timer i{display:block;height:100%;background:var(--sig);transform-origin:left center}
+.inspect.held .timer i{opacity:.35}
+
+/* ticker: the numbers, on an acid band */
+.ticker{background:var(--sig);color:var(--ink);overflow:hidden;transform:rotate(-1.2deg);margin:0 -2vw;padding:0 2vw;box-shadow:0 30px 80px -40px rgba(91,140,255,.5)}
+.ticker .belt{display:flex;width:max-content}
+.ticker ul{display:flex;list-style:none;margin:0;padding:0;flex:none}
+.ticker li{display:flex;align-items:baseline;gap:12px;padding:20px 28px;white-space:nowrap;font:400 12px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase}
+.ticker li::after{content:"";width:8px;height:8px;background:var(--ink);transform:rotate(45deg);margin-left:28px;align-self:center}
+.ticker b{font:850 clamp(26px,2.6vw,38px)/1 var(--font-display);font-stretch:72%;letter-spacing:-.01em;text-transform:none}
+
+/* sections */
+.sec{padding-top:var(--sec)}
+.shead{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:clamp(36px,4.4vw,64px)}
+.sidx{display:flex;align-items:center;gap:14px;margin:0;font:400 12px/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.sidx b{display:inline-grid;place-items:center;min-width:42px;height:26px;padding:0 8px;border-radius:999px;background:var(--plate);color:var(--ink);font-weight:700;letter-spacing:.06em}
+.sidx::after{content:"";flex:1;height:1px;background:var(--line2)}
+h2{font:850 clamp(2.6rem,7.4vw,7.6rem)/.86 var(--font-display);font-stretch:68%;text-transform:uppercase;letter-spacing:-.015em;margin:0}
+h2 .soft{color:var(--dim)}
+.shead .sub{color:var(--muted);margin:0;max-width:46ch;font-size:clamp(16px,1.25vw,18.5px);line-height:1.55}
+@media (min-width:900px){.shead{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:end;column-gap:64px}.sidx{grid-column:1/-1}.shead .sub{padding-bottom:.6em}}
+
+/* cards and plates */
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap)}
+.card{--mx:50%;--my:0%;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--R);padding:clamp(22px,2.2vw,32px);display:flex;flex-direction:column;gap:10px;overflow:hidden;transition:border-color .35s,transform .6s var(--ease),background .35s}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--mx) var(--my),rgba(244,244,239,.07),transparent 60%);opacity:0;transition:opacity .4s}
+.card:hover{border-color:var(--line2)}
+.card:hover::before{opacity:1}
+.card.plate{background:var(--plate);color:var(--ink);border-color:var(--plate)}
+.card.plate::before{background:radial-gradient(500px circle at var(--mx) var(--my),rgba(255,255,255,.7),transparent 60%)}
+.card.plate p,.card.plate .when{color:var(--ink2)}
+.card .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;position:relative}
+.card h3{font:750 clamp(20px,1.7vw,25px)/1.2 var(--font-display);font-stretch:92%;margin:6px 0 0;position:relative}
+.card p{margin:0;color:var(--muted);font-size:15.5px;position:relative}
+.card .code{font:400 12.5px/1.4 var(--font-mono);color:var(--muted)}
+.cardlink{text-decoration:none}.cardlink::after{content:"";position:absolute;inset:0;border-radius:var(--R);z-index:2}
+.cardlink:hover{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--sig)}
+.plate .cardlink:hover{text-decoration-color:var(--ink)}
+.more{margin-top:auto;padding-top:12px;font:700 11.5px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text)}
+.plate .more{color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:8px;font:400 10.5px/1.3 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text);border:1px solid var(--line2);border-radius:999px;padding:6px 10px;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.chip.ok::before{background:var(--green)}.chip.wip::before{background:var(--violet)}.chip.pend::before{background:var(--warn)}.chip.disc::before{background:var(--pink)}
+.plate .legend{color:var(--ink2)}.plate .legend span::before{background:var(--ink)}.plate .legend span+span::before{background:transparent;box-shadow:inset 0 0 0 1px var(--ink)}
+.plate .chip{color:var(--ink);border-color:var(--iline);background:rgba(255,255,255,.4)}
+.plate .chip.ok::before{background:#0E8F7E}
+.when{font:400 11.5px/1.4 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.card .big,.big{font:850 clamp(54px,7.2vw,124px)/.82 var(--font-display);font-stretch:68%;letter-spacing:-.02em;margin:18px 0 4px;font-variant-numeric:tabular-nums;position:relative}
+.card .bigl,.bigl{font:400 11.5px/1.4 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin:0;position:relative}
+.stamp{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;background:var(--ink);color:var(--sig);border-radius:10px;padding:10px 14px;font:700 12px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;position:relative}
+.stamp i{width:8px;height:8px;border-radius:50%;background:var(--sig)}
+.c7{grid-column:span 7}.c5{grid-column:span 5}.c4{grid-column:span 4}.c6{grid-column:span 6}.c12{grid-column:1/-1}
+.card p.big{color:var(--text)}.card.plate p.big{color:var(--ink)}.big .soft{color:var(--dim)}
+.r002 p.big{font-size:clamp(64px,9.4vw,172px)}
+.chain time{white-space:nowrap}
+@media (min-width:1100px){.claim{display:grid;grid-template-columns:minmax(0,1fr) 368px;column-gap:64px;align-items:end}.claim .kicker,.claim h1{grid-column:1/-1}.claim h1{grid-row:2}.claim .lede{grid-column:2;grid-row:2;align-self:end;margin:0 0 .4em;font-size:19px}}
+.r002 .meter{position:relative;margin:18px 0 6px;height:12px;border-radius:999px;background:var(--plate2);overflow:hidden}
+.r002 .meter i{position:absolute;inset:0;background:var(--ink);border-radius:999px;transform-origin:left}
+.r002 .mlab{display:flex;justify-content:space-between;gap:12px;font:400 11px/1.4 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin:0;position:relative}
+
+/* infographics */
+.dots{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;margin:18px 0 6px;position:relative}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--sig)}
+.ci{position:relative;margin:16px 0 4px;height:30px}
+.ci::before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:var(--line2)}
+.ci .band{position:absolute;left:96.3%;right:0;top:6px;height:18px;background:var(--sig);border-radius:3px}
+.ci .tk{position:absolute;top:30px;font:400 10.5px/1 var(--font-mono);color:var(--muted);letter-spacing:.06em}
+.ci .t0{left:0}.ci .t1{left:50%;transform:translateX(-50%)}.ci .t2{right:0}
+.ci-l{margin:22px 0 0;font:400 11px/1.5 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.qbar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0 4px;position:relative}
+.qbar span{display:grid;gap:6px;padding:10px 10px 12px;border-radius:8px;font:400 10px/1.3 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.qbar b{font:850 22px/1 var(--font-display);font-stretch:75%;letter-spacing:0}
+.qbar .q0{background:var(--green)}.qbar .q1{background:var(--warn)}.qbar .q2{background:#FF8A6B}.qbar .q3{background:var(--pink)}
+.stack{display:grid;grid-template-columns:27fr 108fr;gap:3px;height:44px;margin:16px 0 8px;position:relative}
+.stack i{border-radius:6px;display:flex;align-items:center;padding:0 10px;font:700 12px/1 var(--font-mono);font-style:normal;color:var(--ink)}
+.stack .v{background:var(--green)}.stack .x{background:var(--plate)}
+.card .legend,.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;font:400 11px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);position:relative}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--green)}
+.legend span+span::before{background:var(--plate)}
+.disc-card{flex-direction:row;align-items:center;justify-content:space-between;gap:20px 40px;flex-wrap:wrap;background:repeating-linear-gradient(-45deg,rgba(255,90,95,.07) 0 10px,transparent 10px 20px),var(--surface);border-color:rgba(255,90,95,.3)}
+.disc-card>div{max-width:70ch}
+
+/* coverage */
+.cov{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
+@media (min-width:1000px){.cov{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}}
+.covn{display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.covn .big{margin-top:6px;color:var(--ink)}
+.netgrid{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;position:relative}
+.netgrid li{font:400 11px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:8px 11px;background:var(--ink);color:var(--plate)}
+.netgrid li.so{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--iline)}
+.srcs{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--R);overflow:hidden}
+.srcs li{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:clamp(18px,2vw,26px) clamp(20px,2.2vw,32px);position:relative}
+.srcs li+li{border-top:1px solid var(--line)}
+@media (min-width:700px){.srcs li{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;column-gap:32px}}
+.srcs h3{margin:0;font:750 clamp(18px,1.5vw,22px)/1.2 var(--font-display);font-stretch:92%}
+.srcs p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.reach{display:grid;gap:8px}
+.reach .track{display:grid;grid-template-columns:repeat(13,1fr);gap:3px}
+.reach .track i{height:10px;border-radius:2px;background:var(--surface2)}
+.reach .track i.on{background:var(--sig)}
+.reach small{font:400 11px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.reach small b{color:var(--text);font-weight:700}
+
+/* tools */
+.tool .code{display:inline-flex;align-items:center;gap:8px;color:var(--text);background:var(--field);border:1px solid var(--line2);border-radius:8px;padding:6px 10px}
+.tool .code::before{content:"$";color:var(--sig)}
+.tool.plate .code{background:var(--ink);color:var(--plate);border-color:var(--ink)}
+
+/* method */
+.principles{list-style:none;margin:0;padding:0;counter-reset:p;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.principles li{counter-increment:p;background:var(--surface);border:1px solid var(--line);border-radius:var(--R);padding:clamp(22px,2.2vw,30px);display:grid;gap:10px;align-content:start;min-height:230px;transition:background .45s var(--ease),color .45s,border-color .45s}
+.principles li::before{content:"0" counter(p);font:850 clamp(44px,4.4vw,64px)/.9 var(--font-display);font-stretch:68%;color:transparent;-webkit-text-stroke:1.5px var(--muted);margin-bottom:auto;padding-bottom:22px;transition:-webkit-text-stroke-color .45s,color .45s}
+.principles b{font:750 20px/1.25 var(--font-display);font-stretch:92%}
+.principles span{color:var(--muted);font-size:15.5px;transition:color .45s}
+.principles li:hover{background:var(--plate);color:var(--ink);border-color:var(--plate)}
+.principles li:hover::before{color:var(--ink);-webkit-text-stroke-color:var(--ink)}
+.principles li:hover span{color:var(--ink2)}
+
+/* keys: trust chain + fingerprint */
+.chain{list-style:none;margin:0 0 var(--gap);padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);counter-reset:k}
+.chain li{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--R);padding:22px 22px 24px;display:grid;gap:6px;align-content:start}
+.chain li::after{content:"";position:absolute;top:50%;right:calc(-1 * var(--gap) - 1px);width:calc(var(--gap) + 2px);height:2px;background:repeating-linear-gradient(90deg,var(--sig) 0 4px,transparent 4px 8px);z-index:2}
+.chain li:last-child::after{content:none}
+.chain li:last-child{background:var(--sig);color:var(--ink);border-color:var(--sig)}
+.chain li:last-child .meta,.chain li:last-child span{color:var(--ink)}
+.chain .meta{margin:0;font-size:10.5px}
+.chain b{font:800 clamp(19px,1.7vw,24px)/1.1 var(--font-display);font-stretch:85%}
+.chain span{font:400 12.5px/1.5 var(--font-mono);color:var(--muted)}
+.keycard{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--gap);align-items:start}
+.keycard>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--R);padding:clamp(24px,2.6vw,40px)}
+.keycard>.fpbox{background:var(--plate);color:var(--ink);border-color:var(--plate)}
+.fpbox .meta{color:var(--ink2)}
+.fp{margin:18px 0 20px;font:700 clamp(18px,2.1vw,30px)/1.4 var(--font-mono);letter-spacing:.02em;color:var(--ink);overflow-wrap:anywhere}
+.copy{font:700 11.5px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sig);background:var(--ink);border:0;border-radius:999px;padding:14px 18px;cursor:pointer;transition:transform .2s}
+.copy:active{transform:scale(.97)}
+.copy[hidden]{display:none}
+.note{margin:16px 0 0;color:var(--muted);font-size:15.5px;max-width:64ch}
+.fpbox .note{color:var(--ink2)}
+.steps{list-style:none;margin:16px 0 0;padding:0;counter-reset:s;display:grid;gap:18px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:14px;font-size:15.5px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:2.1em;height:2.1em;border-radius:50%;background:var(--plate);color:var(--ink);font:700 13px/1 var(--font-mono)}
+.keylist{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.keylist a{display:inline-block;font:400 12.5px/1 var(--font-mono);color:var(--ink);text-decoration:none;background:rgba(255,255,255,.45);border:1px solid var(--iline);border-radius:999px;padding:9px 14px;transition:background .2s,color .2s}
+.keylist a:hover{background:var(--ink);color:var(--plate)}
+
+/* contact */
+.cgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--gap);align-items:stretch}
+.cgrid>div:first-child{background:var(--surface);border:1px solid var(--line);border-radius:var(--R);padding:clamp(24px,2.6vw,40px);display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.contact{margin:0;font:850 clamp(2rem,4.6vw,4.6rem)/.95 var(--font-display);font-stretch:68%;letter-spacing:-.01em;overflow-wrap:anywhere}
+.contact a{text-decoration:none;background:linear-gradient(var(--sig),var(--sig)) left 100%/0 .08em no-repeat;transition:background-size .6s var(--ease)}
+.contact a:hover{background-size:100% .08em}
+.channels{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--R);overflow:hidden}
+.channels li{display:grid;gap:4px;padding:18px 24px;position:relative;transition:background .3s}
+.channels li+li{border-top:1px solid var(--line)}
+.channels li:hover{background:var(--surface2)}
+.channels .meta{font-size:10.5px}
+.channels a{font:400 15.5px/1.4 var(--font-mono);text-decoration:none;width:fit-content}
+.channels a::after{content:"";position:absolute;inset:0}
+.channels a:hover{color:var(--sig)}
+
+/* footer */
+footer{margin-top:var(--sec);padding-top:40px;padding-bottom:max(40px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font:400 11.5px/1.7 var(--font-mono);letter-spacing:.06em;color:var(--muted);overflow:hidden}
+.frow{display:flex;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.flinks{display:flex;gap:18px;flex-wrap:wrap}.flinks a{text-decoration:none}.flinks a:hover{color:var(--sig)}
+.fbig{display:block;margin:28px 0 0;font:900 clamp(96px,27vw,420px)/.74 var(--font-display);font-stretch:62%;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1.5px var(--line2);user-select:none;white-space:nowrap}
+
+/* responsive */
+@media (max-width:1099px){.proof{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c7,.c5{grid-column:1/-1}.c4{grid-column:span 6}.c4:last-child{grid-column:1/-1}.chain{grid-template-columns:repeat(2,minmax(0,1fr))}.chain li:nth-child(2)::after{content:none}}
+@media (max-width:980px){.top nav{display:none}.top .cta{margin-left:auto}}
+@media (max-width:900px){.principles{grid-template-columns:repeat(2,minmax(0,1fr))}.keycard,.cgrid{grid-template-columns:minmax(0,1fr)}.inspect{top:auto;bottom:24px}}
+@media (max-width:760px){.proof{grid-template-columns:minmax(0,1fr)}.c4,.c6{grid-column:1/-1}.chain{grid-template-columns:minmax(0,1fr)}.chain li::after{top:auto;bottom:calc(-1 * var(--gap) - 1px);left:32px;right:auto;width:2px;height:calc(var(--gap) + 2px);background:repeating-linear-gradient(180deg,var(--sig) 0 4px,transparent 4px 8px)}.chain li:nth-child(2)::after{content:""}}
+@media (max-width:640px){
+  body{font-size:16.5px}
+  h1{font-size:12.4cqi;line-height:.88}
+  .top{padding-left:16px}.mark span{display:none}
+  .cta{padding:12px 14px}
+  .tab{padding:12px}.tab small{display:none}.tab b{font-size:14.5px;white-space:nowrap}
+  .qrow{flex-direction:column}#qgo,#rgo{padding:17px}
+  .qcols,.principles{grid-template-columns:minmax(0,1fr)}
+  .principles li{min-height:0}
+  .qscale{grid-template-columns:repeat(2,1fr)}
+  .pmeta{column-gap:14px}.pmeta>span:not(.badge)+span::before{content:none}
+  .outline{-webkit-text-stroke-width:1.5px}
+  .figs div{grid-template-columns:88px minmax(0,1fr);padding:14px 18px}
+  .dots{gap:3px}
+  .ticker li{padding:16px 20px}.ticker li::after{margin-left:20px}
+}
+
+/* motion */
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .js .topbar{animation:fade .9s .05s both}
+  .js .kicker{animation:up .9s .1s var(--ease) both}
+  .js h1 .ln>span{animation:rise 1.15s var(--ease) both}
+  .js h1 .ln:nth-child(1)>span{animation-delay:.18s}
+  .js h1 .ln:nth-child(2)>span{animation-delay:.3s}
+  .js h1 .hl::before{animation:wipe 1s .9s var(--ease) both}
+  .js .lede{animation:up 1s .55s var(--ease) both}
+  .js .console{animation:up 1.1s .7s var(--ease) both}
+  .js .proof>*{animation:up 1.1s var(--ease) both}
+  .js .proof>:nth-child(1){animation-delay:.85s}.js .proof>:nth-child(2){animation-delay:1s}
+  .ticker .belt{animation:belt 46s linear infinite}
+  .ticker:hover .belt{animation-play-state:paused}
+  .inspect{transition:opacity .26s,transform .4s var(--ease);opacity:0;transform:translateY(10px)}
+  .inspect.on{opacity:1;transform:none}
+  .inspect.out{opacity:0;transform:translateY(-6px);transition-duration:.26s}
+  .card:hover,.chain li:hover{transform:translateY(-3px)}
+  #qout.arrive,#rout.arrive{animation:up .7s var(--ease) both}
+  .verified{animation:pop .6s .15s var(--ease) both}
+  .qscale li.on{animation:pop .5s var(--ease) both}
+  /* arrivals: only when the arrival script is running, so content is never hidden without it */
+  .arrive-on [data-ar]{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform 1.1s var(--ease);transition-delay:calc(var(--i,0) * 70ms)}
+  .arrive-on [data-ar].seen{opacity:1;transform:none}
+  .arrive-on .shead h2{clip-path:inset(0 0 100% 0);transform:translateY(.3em);transition:clip-path 1.1s var(--ease),transform 1.1s var(--ease)}
+  .arrive-on .shead.seen h2{clip-path:inset(-.1em -.1em -.2em -.1em);transform:none}
+  .arrive-on .dots i{transform:scale(0);transition:transform .5s var(--ease)}
+  .arrive-on .seen .dots i{transform:none}
+  .arrive-on .r002 .meter i,.arrive-on .reach .track i.on,.arrive-on .stack i{transform:scaleX(0);transform-origin:left;transition:transform 1.4s var(--ease) .25s}
+  .arrive-on .seen .r002 .meter i,.arrive-on .r002.seen .meter i,.arrive-on .seen .reach .track i.on,.arrive-on .seen.stackc .stack i{transform:none}
+  .arrive-on .ci .band{transform:scaleX(0);transform-origin:right;transition:transform 1s var(--ease) .4s}
+  .arrive-on .seen .ci .band{transform:none}
+  @supports (animation-timeline:scroll()){.prog{animation:grow linear both;animation-timeline:scroll(root)}}
+}
+@keyframes rise{from{transform:translateY(105%)}to{transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes wipe{from{transform:scaleX(0)}to{transform:none}}
+@keyframes belt{to{transform:translateX(-50%)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="prog" aria-hidden="true"></div>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="topbar wrap">
+  <div class="top">
+    <a class="mark" href="#top" aria-label="7TYPX Research"><img src="/wordmark.svg" alt="7TYPX" width="88" height="16"><span>RESEARCH</span></a>
+    <nav aria-label="Main"><ul><li><a href="#research">Research</a></li><li><a href="#coverage">Coverage</a></li><li><a href="#tools">Tools</a></li><li><a href="#method">Method</a></li><li><a href="#keys">Keys</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+    <a class="cta" href="#check"><i></i>Check an address</a>
+  </div>
+</div>
+<header class="hero wrap" id="top">
+  <div class="claim">
+    <p class="kicker"><span><i></i>Independent research lab</span><span>Signed with Ed25519 + ML-DSA-65</span></p>
+    <h1><span class="ln"><span>Every claim <span class="hl">signed.</span></span></span> <span class="ln"><span>Every number <span class="outline">reproducible.</span></span></span></h1>
+    <p class="lede">Independent cryptographic security research. Check any Bitcoin, Ethereum, Tron or Solana address below: <b>free, in your browser</b>.</p>
+  </div>
+  <div class="stage">
+  <div class="lead-col">
+
+  <div class="console no-tabs" id="console">
+    <div class="tabs" role="tablist" aria-label="Free address checks">
+      <button type="button" class="tab tq" role="tab" id="tab-q" aria-controls="check" aria-selected="true"><b><span class="dot"></span>Quantum exposure</b><small>Is the public key already visible?</small></button>
+      <button type="button" class="tab tr" role="tab" id="tab-r" aria-controls="risk" aria-selected="false" tabindex="-1"><b><span class="dot"></span>Public flags</b><small>Sanctions, court cases, freezes</small></button>
+    </div>
+
+    <div class="panel pq" id="check" role="tabpanel" aria-labelledby="tab-q">
+      <p class="meta pmeta"><span class="badge">Free</span><span>No sign-up</span><span>Runs in your browser</span></p>
+      <h2 id="h-check">Is your key already exposed?</h2>
+      <p class="intro">A large enough quantum computer could compute a private key from its public key. Funds whose public key is already visible would be at risk first. Paste an address to see where it stands, and what to do.</p>
+      <form id="qform" autocomplete="off" novalidate>
+        <label class="meta" for="qin">Bitcoin, Ethereum or Tron address</label>
+        <div class="qrow"><div class="field"><input id="qin" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" placeholder="bc1q…  1…  3…  0x…  T…"></div><button type="submit" id="qgo">Check exposure</button></div>
+        <p class="qex"><span class="meta">Try</span><button type="button" data-a="bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297">Taproot</button><button type="button" data-a="bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq">SegWit</button><button type="button" data-a="1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa">Legacy</button><button type="button" data-a="0x52908400098527886e0f7030069857d2e4169ee7">Ethereum</button></p>
+        <p class="qpriv">The address never leaves this page: nothing is sent or looked up online. We never ask for a recovery phrase or private key; never paste one into any website.</p>
+      </form>
+      <p id="qwarn" class="qwarn" hidden role="alert">That looked like a recovery phrase or a private key. It was cleared and not checked. Never paste these into any website, including this one.</p>
+      <div id="qout" aria-live="polite"></div>
+      <button type="button" class="swap" data-to="r" hidden>Check this address for public flags →</button>
+    </div>
+
+    <div class="panel pr" id="risk" role="tabpanel" aria-labelledby="tab-r">
+      <p class="meta pmeta"><span class="badge">Free</span><span>No sign-up</span><span>The address is not sent</span></p>
+      <h2 id="h-risk">Is this address flagged?</h2>
+      <p class="intro">What public sources say about an address: U.S. sanctions, U.S. court documents, ransomware payment lists, USDT and USDC issuer freezes on Ethereum, Arbitrum, Optimism, Polygon and Tron. Every statement comes with its evidence. Finding nothing is not proof that an address is clean.</p>
+      <form id="rform" autocomplete="off" novalidate>
+        <label class="meta" for="rin">Bitcoin, Ethereum, Tron, Solana or other address</label>
+        <div class="qrow"><div class="field"><input id="rin" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" placeholder="bc1q…  1…  3…  0x…  T…"></div><button type="submit" id="rgo">Check flags</button></div>
+        <p class="qex"><span class="meta">Try</span><button type="button" data-a="123WBUDmSJv4GctdVEz6Qq6z8nXSKrJ4KX">Sanctioned</button><button type="button" data-a="113vSKMWvuM8Weee2neMScXqdtXFLvy8z7">Court case</button><button type="button" data-a="1123pJv8jzeFQaCV4w644pzQJzVWay2zcA">Ransomware</button><button type="button" data-a="T9yD14Nj9j7xAB4dbGeiX9h8unxZPcVb1B">USDT frozen</button><button type="button" data-a="bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq">Not listed</button></p>
+        <p class="qpriv">Partial lookup: your browser sends us only a bucket number (1 of 256) computed from a hash of the address, never the address itself, and finds the address in the answer on its own. The answer is checked in your browser against the database root signed by our keys (Ed25519 and ML-DSA-65).</p>
+      </form>
+      <p id="rwarn" class="qwarn" hidden role="alert">That looked like a recovery phrase or a private key. It was cleared and not checked. Never paste these into any website, including this one.</p>
+      <div id="rout" aria-live="polite"></div>
+      <button type="button" class="swap" data-to="q" hidden>Check this address for quantum exposure →</button>
+      <p class="qpriv rfoot" id="rdb">Think a label is wrong? Write to <a href="mailto:labels@7typx.com">labels@7typx.com</a> with the address and what you know; we review every request and record the outcome.</p>
+    </div>
+  </div>
+
+  <div class="hint">
+    <button type="button" id="sample">Inspect a transaction</button>
+    <span class="meta when-mouse">Move the pointer over the background</span><span class="meta when-touch">Touch the background</span>
+    <p class="src meta" id="src">Background: 3,050 transaction ids of Bitcoin block 840,000</p>
+  </div>
+  </div>
+  <aside class="proof" id="proof" aria-labelledby="proof-h">
+    <div class="pcard">
+      <p class="meta pstat" id="pv-state"><i></i><span>Checked in your browser</span></p>
+      <h2 class="ptitle" id="proof-h">Behind every flag check</h2>
+      <dl class="plist">
+        <div><dt>Database</dt><dd id="pv-db">m8-2026-12-04-1104</dd></div>
+        <div><dt>Addresses</dt><dd id="pv-n">22,876</dd></div>
+        <div><dt>Signed with</dt><dd>Ed25519 + ML-DSA-65, both required</dd></div>
+        <div><dt>Working key</dt><dd id="pv-key">certificate #1, valid until 2027-03-07</dd></div>
+        <div><dt>Root key</dt><dd><a href="#keys">7TYPX-SH59-…-83AX</a></dd></div>
+      </dl>
+      <p class="pnote" id="pv-note">The signature check is code on this page; it trusts only our root keys.</p>
+    </div>
+    <div class="figs" aria-label="Key figures">
+      <div><strong class="mono">135/135</strong><span>NIST ML-DSA test vectors passed by our browser verifier</span></div>
+      <div><strong class="mono">30.0M</strong><span>test executions: Electrum vs Bitcoin Core, 0 differences</span></div>
+      <div><strong class="mono">0</strong><span>user addresses collected</span></div>
+    </div>
+  </aside>
+  </div>
+  <aside class="inspect" id="inspect" hidden aria-live="polite" aria-labelledby="ins-h">
+    <p class="meta" id="ins-h">Transaction id</p>
+    <div class="id" id="ins-id"></div>
+    <p id="ins-pos"></p>
+    <div class="row"><a id="ins-link" href="#" rel="noopener noreferrer" target="_blank">View on mempool.space ↗</a><button type="button" id="ins-close">Close</button></div>
+    <div class="timer" aria-hidden="true"><i id="ins-bar"></i></div>
+  </aside>
+</header>
+
+<div class="ticker" aria-label="Key figures">
+  <div class="belt">
+    <ul>
+      <li><b>29,998,969</b>test executions, Electrum vs Bitcoin Core</li>
+      <li><b>0</b>differences</li>
+      <li><b>135/135</b>NIST ML-DSA test vectors</li>
+      <li><b>100/100</b>labels match their source</li>
+      <li><b>13</b>networks in the flag check</li>
+      <li><b>0</b>user addresses collected</li>
+      <li><b>2</b>signatures on every dataset: Ed25519 + ML-DSA-65</li>
+    </ul>
+    <ul aria-hidden="true">
+      <li><b>29,998,969</b>test executions, Electrum vs Bitcoin Core</li>
+      <li><b>0</b>differences</li>
+      <li><b>135/135</b>NIST ML-DSA test vectors</li>
+      <li><b>100/100</b>labels match their source</li>
+      <li><b>13</b>networks in the flag check</li>
+      <li><b>0</b>user addresses collected</li>
+      <li><b>2</b>signatures on every dataset: Ed25519 + ML-DSA-65</li>
+    </ul>
+  </div>
+</div>
+
+<main>
+<section class="sec wrap" id="research" aria-labelledby="h-research">
+  <div class="shead" data-ar><p class="sidx"><b>01</b>Research</p><h2 id="h-research">Reports <span class="soft">and</span> findings</h2><p class="sub">Every result states what was tested, how to reproduce it and what it does not prove. Finding nothing is reported as finding nothing, never as proof of safety.</p></div>
+  <div class="bento">
+    <article class="card plate r002 c7" data-ar><div class="row"><time class="when" datetime="2026-12">Dec 2026</time><span class="chip ok">Report R-002</span></div>
+      <p class="big mono-num" data-count="29998969">29,998,969</p><p class="bigl">test executions on four corpora of mutated transactions</p>
+      <div class="meter" aria-hidden="true"><i></i></div><p class="mlab" aria-hidden="true"><span>Electrum verdict = Bitcoin Core 26.0</span><span>100%</span></p>
+      <h3><a class="cardlink" href="/reports/r-002">Electrum: differential testing of the new script interpreter</a></h3>
+      <p>Electrum's accept/reject verdict matched Bitcoin Core 26.0 every time, with 0 unexpected errors.</p>
+      <span class="stamp"><i></i>0 differences</span>
+      <span class="more">Read report R-002 <span class="arrow">→</span></span></article>
+    <article class="card c5" data-ar><div class="row"><time class="when" datetime="2026-12-07">Dec 2026</time><span class="chip ok">Measured</span></div>
+      <p class="big">100<span class="soft">/100</span></p>
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="ci" aria-hidden="true"><span class="band"></span><span class="tk t0">0%</span><span class="tk t1">50%</span><span class="tk t2">100%</span></div>
+      <p class="ci-l">95% confidence interval: 96.3–100%</p>
+      <h3>Precision of our address labels</h3>
+      <p>In a random sample of 100 labels, 100 matched their cited source (Wilson 95% CI 96.3–100%); 53 further labels drawn for category coverage also matched. Checked by R. Leone (lab founder) with tools and re-checked independently by a separate script on 2026-12-07. 2 labels are confirmed only against GraphSense TagPacks, without access to the original publication. This measures agreement with the source, not the correctness of the source.</p></article>
+    <article class="card c4" data-ar><div class="row"><time class="when" datetime="2026-12">Dec 2026</time><span class="chip ok">Report R-001</span></div>
+      <h3><a class="cardlink" href="/reports/r-001">Electrum: key protection analysis</a></h3>
+      <p>Password key derivation cost, seed entropy and post-quantum exposure of wallet keys. No vulnerabilities found.</p>
+      <span class="more">Read report R-001 <span class="arrow">→</span></span></article>
+    <article class="card c4" data-ar><div class="row"><time class="when" datetime="2026-12">Dec 2026</time><span class="chip ok">Method · in use</span></div>
+      <h3>Quantum exposure levels for crypto addresses</h3>
+      <p>A method that tells, from public data, whether an address's public key is already visible. Bitcoin, Ethereum networks, Tron.</p>
+      <div class="qbar" aria-label="Exposure levels"><span class="q0"><b>Q0</b>hidden</span><span class="q1"><b>Q1</b>off-chain</span><span class="q2"><b>Q2</b>on-chain</span><span class="q3"><b>Q3</b>by design</span></div></article>
+    <article class="card c4 stackc" data-ar><div class="row"><time class="when" datetime="2026-12">Dec 2026</time><span class="chip ok">Tested · release pending</span></div>
+      <h3>Independent ML-DSA signature verification</h3>
+      <p>Our own browser implementation of FIPS 204 verification passes all 135 applicable NIST ACVP test vectors, 108 of them invalid signatures.</p>
+      <div class="stack" aria-hidden="true"><i class="v">27</i><i class="x">108</i></div>
+      <p class="legend" aria-hidden="true"><span>valid, accepted</span><span>invalid, rejected</span></p></article>
+    <article class="card c12 disc-card" data-ar><div><div class="row"><span class="chip disc">In disclosure</span></div>
+      <h3>Data quality in a public sanctions list</h3>
+      <p>A reproducible check of crypto addresses in an official list. In responsible disclosure: details after the publisher has had time to respond.</p></div></article>
+  </div>
+</section>
+
+<section class="sec wrap" id="coverage" aria-labelledby="h-coverage">
+  <div class="shead" data-ar><p class="sidx"><b>02</b>Coverage</p><h2 id="h-coverage">What the flag check <span class="soft">reads</span></h2><p class="sub">Only public, licensed sources. Each statement in an answer links to its evidence; what a source cannot see is said next to the result.</p></div>
+  <div class="cov">
+    <div class="card plate covn" data-ar>
+      <div><p class="bigl">Networks</p><p class="big" data-count="13">13</p><p class="bigl">in the public flag check</p></div>
+      <ul class="netgrid" aria-label="Full check"><li>Bitcoin</li><li>Ethereum</li><li>Arbitrum</li><li>Optimism</li><li>Polygon</li><li>Tron</li><li>Solana</li></ul>
+      <ul class="netgrid" aria-label="Sanctions only"><li class="so">Litecoin</li><li class="so">Monero</li><li class="so">Bitcoin Cash</li><li class="so">Dogecoin</li><li class="so">Dash</li><li class="so">Zcash</li></ul>
+      <p class="legend" aria-hidden="true"><span>filled: full check</span><span>outlined: sanctions only</span></p>
+    </div>
+    <ul class="srcs" data-ar>
+      <li><div><h3>Sanctions</h3><p>The OFAC SDN list of the U.S. Treasury.</p></div><div class="reach"><div class="track" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><small><b>13 of 13</b> networks</small></div></li>
+      <li><div><h3>Stablecoin issuer freezes</h3><p>USDT and USDC freeze events, read from the issuers' own contracts.</p></div><div class="reach"><div class="track" aria-hidden="true"><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small><b>5 of 13</b>: Ethereum, Arbitrum, Optimism, Polygon, Tron</small></div></li>
+      <li><div><h3>Ransomware payments</h3><p>Ransomwhere, a public dataset of ransomware payment addresses.</p></div><div class="reach"><div class="track" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small><b>1 of 13</b>: Bitcoin</small></div></li>
+      <li><div><h3>Court documents</h3><p>Addresses named in U.S. court documents, each reviewed by a named person before use.</p></div><div class="reach"><small>Cited case by case</small></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec wrap" id="tools" aria-labelledby="h-tools">
+  <div class="shead" data-ar><p class="sidx"><b>03</b>Tools</p><h2 id="h-tools">Built to run on <span class="soft">your machine</span></h2><p class="sub">The tools run on your own machine, with your own node if you have one. They never ask for keys or recovery phrases and never move funds.</p></div>
+  <div class="bento">
+    <article class="card plate tool c4" data-ar><div class="row"><span class="code">wcheck</span><span class="chip wip">Closed beta</span></div><h3>Wallet Check</h3><p>Address risk from public sources (sanctions, U.S. court documents, ransomware lists, stablecoin issuer blocks), each statement with its evidence. Bitcoin, Ethereum, Arbitrum, Optimism, Polygon and Tron; sanctions only for Solana, Litecoin, Monero, Bitcoin Cash, Dogecoin, Dash and Zcash. Signed database, Ed25519 + ML-DSA-65.</p></article>
+    <article class="card tool c4" data-ar><div class="row"><span class="code">quantum-company</span><span class="chip wip">Working · not yet public</span></div><h3>Company exposure report</h3><p>How much of an organisation's funds sits on exposed keys, per level, across Bitcoin, seven Ethereum networks and Tron.</p></article>
+    <article class="card tool c4" data-ar><div class="row"><span class="code">quantum-move</span><span class="chip wip">Working · not yet public</span></div><h3>Quantum move plan</h3><p>Checks a new destination address (refuses Taproot, contracts, burn addresses, keys already exposed) and lists the steps to move funds.</p></article>
+  </div>
+</section>
+
+<section class="sec wrap" id="method" aria-labelledby="h-method">
+  <div class="shead" data-ar><p class="sidx"><b>04</b>Method</p><h2 id="h-method">How we <span class="soft">work</span></h2><p class="sub">Research standard STD-001 governs every project. Its rules do not change between projects.</p></div>
+  <ul class="principles">
+    <li data-ar><b>Fact, estimate, hypothesis</b><span>Each statement is marked as one of the three. Only facts carry evidence links.</span></li>
+    <li data-ar><b>Reproducible</b><span>Every result comes with the exact version tested, the commands and the raw data, or the way to obtain them.</span></li>
+    <li data-ar><b>Public and licensed data only</b><span>No bought or leaked databases. Every label is reviewed by a named person before it is used.</span></li>
+    <li data-ar><b>Signed with post-quantum keys</b><span>Datasets and statements carry a hybrid Ed25519 + ML-DSA-65 signature; both must verify.</span></li>
+    <li data-ar><b>Maintainers first</b><span>Vulnerabilities go to the maintainers through their private channel before any publication.</span></li>
+    <li data-ar><b>Limits stated</b><span>What a check cannot see is written next to its result.</span></li>
+  </ul>
+</section>
+
+<section class="sec wrap" id="keys" aria-labelledby="h-keys">
+  <div class="shead" data-ar><p class="sidx"><b>05</b>Signing keys</p><h2 id="h-keys">Our root <span class="soft">keys</span></h2><p class="sub">Before you trust anything signed in our name, check that it leads back to this fingerprint.</p></div>
+  <ol class="chain" aria-label="Chain of trust">
+    <li data-ar><p class="meta">Offline</p><b>Root keys</b><span>Ed25519 + ML-DSA-65, created <time datetime="2026-12-07">2026-12-07</time> with networking off</span></li>
+    <li data-ar><p class="meta">Certified by root</p><b>Working key</b><span>certificate #1, valid until <time datetime="2027-03-07">2027-03-07</time></span></li>
+    <li data-ar><p class="meta">Signed by working key</p><b>Datasets and reports</b><span>both signatures required</span></li>
+    <li data-ar><p class="meta">Checked on every lookup</p><b>Your browser</b><span>trusts only the root keys</span></li>
+  </ol>
+  <div class="keycard">
+    <div class="fpbox" data-ar><p class="meta">Root key fingerprint · Ed25519 + ML-DSA-65</p><p class="fp" id="fp">7TYPX-SH59-WVU8-C4H9-LEQG-VVJ3-9GHM-QYDD-83AX</p><button type="button" class="copy" id="fpcopy" hidden>Copy fingerprint</button><p class="note">Fingerprint of the lab's root keys: Ed25519 and the post-quantum ML-DSA-65 (FIPS 204), both required. They were created on 7 December 2026 on a computer with all networking switched off; the private keys are kept offline, encrypted, on two USB sticks. The root keys sign nothing day to day: they certify short-lived working keys, and the working keys sign the datasets and reports we publish. Current working keys: certificate #1, valid until 7 March 2027.</p><ul class="keylist"><li><a href="/keys/root-ed25519.pub">root-ed25519.pub</a></li><li><a href="/keys/root-ml-dsa-65.pub">root-ml-dsa-65.pub</a></li><li><a href="/keys/root-trust.json">root-trust.json</a></li><li><a href="/keys/root-ceremony.txt">ceremony log</a></li><li><a href="/keys/work-1-delegation.json">working key certificate #1</a></li></ul></div>
+    <div data-ar><p class="meta">How to check us</p><ol class="steps"><li>Find the fingerprint in a signed file or report we publish.</li><li>Compare it with the one on this page, character by character.</li><li>Check that the working key certificate in the file is signed by these root keys and is still valid. Our browser checks do this for you on every lookup.</li></ol></div>
+  </div>
+</section>
+
+<section class="sec wrap" id="contact" aria-labelledby="h-contact">
+  <div class="shead" data-ar><p class="sidx"><b>06</b>Contact</p><h2 id="h-contact">Get in <span class="soft">touch</span></h2></div>
+  <div class="cgrid">
+    <div data-ar><p class="meta">Security reports and research enquiries</p><p class="contact"><a href="mailto:security@7typx.com">security@7typx.com</a></p>
+    <p class="note">Please report vulnerabilities privately: we acknowledge within 5 working days and agree a disclosure date with you; the default embargo is 90 days. The code that verifies our signatures runs in your browser and can be read by anyone.</p></div>
+    <ul class="channels" data-ar>
+      <li><span class="meta">General enquiries</span><a href="mailto:hello@7typx.com">hello@7typx.com</a></li>
+      <li><span class="meta">Vulnerabilities, research</span><a href="mailto:security@7typx.com">security@7typx.com</a></li>
+      <li><span class="meta">A label looks wrong</span><a href="mailto:labels@7typx.com">labels@7typx.com</a></li>
+      <li><span class="meta">Machine-readable contact</span><a href="/.well-known/security.txt">security.txt</a></li>
+      <li><span class="meta">Website, AI-agent and social audits</span><a href="https://audit.7typx.com/">audit.7typx.com</a></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="wrap"><div class="frow"><span>© 2026 7TYPX Research · An independent research laboratory. Not a regulated auditor, certification body or financial adviser.</span><span class="flinks"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@7typx.com">hello@7typx.com</a></span></div><span class="fbig" aria-hidden="true">7TYPX</span></footer>
+<script>/* 7TYPX: independent ML-DSA signature VERIFICATION (FIPS 204, Algorithms 3 and 8), plain JavaScript, no dependencies.
+ *
+ * Verification only: no secret keys are ever handled here, so key-recovery side channels do not apply.
+ * Written from the FIPS 204 text (August 2024). Tested against pyca/cryptography signatures (valid and tampered)
+ * and against NIST ACVP sigVer vectors: tests/test_mldsa_js.py.
+ * Supports ML-DSA-44, ML-DSA-65, ML-DSA-87, "pure" mode with a context string (ctx, up to 255 bytes).
+ *
+ * API: MLDSA.verify(paramName, publicKey, message, signature, context) -> boolean
+ *      MLDSA.shake128 / MLDSA.shake256 (bytes, outLen) -> Uint8Array  (exported for testing)
+ */
+(function (root) {
+  "use strict";
+
+  // ---------------------------------------------------------------- Keccak-f[1600] on 32-bit halves
+  const RC = [
+    "0000000000000001", "0000000000008082", "800000000000808a", "8000000080008000", "000000000000808b",
+    "0000000080000001", "8000000080008081", "8000000000008009", "000000000000008a", "0000000000000088",
+    "0000000080008009", "000000008000000a", "000000008000808b", "800000000000008b", "8000000000008089",
+    "8000000000008003", "8000000000008002", "8000000000000080", "000000000000800a", "800000008000000a",
+    "8000000080008081", "8000000000008080", "0000000080000001", "8000000080008008"];
+  const RC_HI = RC.map(h => parseInt(h.slice(0, 8), 16) | 0), RC_LO = RC.map(h => parseInt(h.slice(8), 16) | 0);
+  // rotation offsets, lane index x + 5y
+  const ROT = [0, 1, 62, 28, 27, 36, 44, 6, 55, 20, 3, 10, 43, 25, 39, 41, 45, 15, 21, 8, 18, 2, 61, 56, 14];
+
+  function keccakF(s) {                      // s: Uint32Array(50), lane i = (lo s[2i], hi s[2i+1])
+    const C = new Int32Array(10), B = new Int32Array(50);
+    for (let round = 0; round < 24; round++) {
+      for (let x = 0; x < 5; x++) {          // theta
+        C[2 * x] = s[2 * x] ^ s[2 * x + 10] ^ s[2 * x + 20] ^ s[2 * x + 30] ^ s[2 * x + 40];
+        C[2 * x + 1] = s[2 * x + 1] ^ s[2 * x + 11] ^ s[2 * x + 21] ^ s[2 * x + 31] ^ s[2 * x + 41];
+      }
+      for (let x = 0; x < 5; x++) {
+        const p = (x + 4) % 5, n = (x + 1) % 5;
+        const nlo = C[2 * n], nhi = C[2 * n + 1];
+        const dlo = C[2 * p] ^ ((nlo << 1) | (nhi >>> 31)), dhi = C[2 * p + 1] ^ ((nhi << 1) | (nlo >>> 31));
+        for (let y = 0; y < 25; y += 5) { s[2 * (x + y)] ^= dlo; s[2 * (x + y) + 1] ^= dhi; }
+      }
+      for (let x = 0; x < 5; x++) {          // rho + pi: B[y, 2x+3y] = rot(A[x,y])
+        for (let y = 0; y < 5; y++) {
+          const i = x + 5 * y, r = ROT[i], lo = s[2 * i], hi = s[2 * i + 1];
+          let rlo, rhi;
+          if (r === 0) { rlo = lo; rhi = hi; }
+          else if (r < 32) { rlo = (lo << r) | (hi >>> (32 - r)); rhi = (hi << r) | (lo >>> (32 - r)); }
+          else if (r === 32) { rlo = hi; rhi = lo; }
+          else { const m = r - 32; rlo = (hi << m) | (lo >>> (32 - m)); rhi = (lo << m) | (hi >>> (32 - m)); }
+          const j = y + 5 * ((2 * x + 3 * y) % 5);
+          B[2 * j] = rlo; B[2 * j + 1] = rhi;
+        }
+      }
+      for (let y = 0; y < 25; y += 5) {      // chi
+        for (let x = 0; x < 5; x++) {
+          const a = 2 * (x + y), b = 2 * ((x + 1) % 5 + y), c = 2 * ((x + 2) % 5 + y);
+          s[a] = B[a] ^ (~B[b] & B[c]); s[a + 1] = B[a + 1] ^ (~B[b + 1] & B[c + 1]);
+        }
+      }
+      s[0] ^= RC_LO[round]; s[1] ^= RC_HI[round];  // iota
+    }
+  }
+
+  function xof(rate, data) {                 // SHAKE: domain bits 0x1F, pad10*1
+    const s = new Uint32Array(50), st = new Uint8Array(s.buffer);
+    let off = 0;
+    for (; data.length - off >= rate; off += rate) {
+      for (let i = 0; i < rate; i++) st[i] ^= data[off + i];
+      keccakF(s);
+    }
+    const rest = data.length - off;
+    for (let i = 0; i < rest; i++) st[i] ^= data[off + i];
+    st[rest] ^= 0x1f; st[rate - 1] ^= 0x80;
+    keccakF(s);
+    let pos = 0;
+    return function read(n) {                // squeeze n more bytes
+      const out = new Uint8Array(n);
+      for (let i = 0; i < n; i++) {
+        if (pos === rate) { keccakF(s); pos = 0; }
+        out[i] = st[pos++];
+      }
+      return out;
+    };
+  }
+  if (new Uint8Array(new Uint32Array([1]).buffer)[0] !== 1) throw new Error("little-endian platform required");
+  const shake128 = (d, n) => xof(168, d)(n), shake256 = (d, n) => xof(136, d)(n);
+
+  // ---------------------------------------------------------------- ML-DSA arithmetic
+  const Q = 8380417, N = 256, D = 13;
+  const PARAMS = {
+    "ml-dsa-44": { k: 4, l: 4, tau: 39, beta: 78, g1: 1 << 17, g2: (Q - 1) / 88, omega: 80, lambda: 128 },
+    "ml-dsa-65": { k: 6, l: 5, tau: 49, beta: 196, g1: 1 << 19, g2: (Q - 1) / 32, omega: 55, lambda: 192 },
+    "ml-dsa-87": { k: 8, l: 7, tau: 60, beta: 120, g1: 1 << 19, g2: (Q - 1) / 32, omega: 75, lambda: 256 },
+  };
+  const mod = x => { const r = x % Q; return r < 0 ? r + Q : r; };
+  const mul = (a, b) => (a * b) % Q;         // a, b in [0, Q): product < 2^46, exact in doubles
+  const bitlen = x => { let n = 0; while (x > 0) { n++; x = Math.floor(x / 2); } return n; };
+  const brv8 = k => { let r = 0; for (let i = 0; i < 8; i++) r |= ((k >> i) & 1) << (7 - i); return r; };
+  const ZETAS = (() => {
+    const pw = [1]; for (let i = 1; i < 256; i++) pw.push(mul(pw[i - 1], 1753));
+    return Array.from({ length: 256 }, (_, k) => pw[brv8(k)]);
+  })();
+
+  function ntt(w) {                          // FIPS 204 Algorithm 41
+    let m = 0;
+    for (let len = 128; len >= 1; len >>= 1)
+      for (let start = 0; start < N; start += 2 * len) {
+        const z = ZETAS[++m];
+        for (let j = start; j < start + len; j++) {
+          const t = mul(z, w[j + len]);
+          w[j + len] = mod(w[j] - t); w[j] = mod(w[j] + t);
+        }
+      }
+    return w;
+  }
+  function invNtt(w) {                       // FIPS 204 Algorithm 42
+    let m = 256;
+    for (let len = 1; len < N; len <<= 1)
+      for (let start = 0; start < N; start += 2 * len) {
+        const z = Q - ZETAS[--m];
+        for (let j = start; j < start + len; j++) {
+          const t = w[j];
+          w[j] = mod(t + w[j + len]); w[j + len] = mul(z, mod(t - w[j + len]));
+        }
+      }
+    for (let j = 0; j < N; j++) w[j] = mul(w[j], 8347681);
+    return w;
+  }
+
+  function unpack(bytes, off, bits, count) { // SimpleBitUnpack: little-endian bit stream
+    const out = new Array(count);
+    let acc = 0, have = 0, p = off;
+    for (let i = 0; i < count; i++) {
+      while (have < bits) { acc += bytes[p++] * 2 ** have; have += 8; }
+      out[i] = acc % 2 ** bits; acc = Math.floor(acc / 2 ** bits); have -= bits;
+    }
+    return out;
+  }
+
+  function rejNttPoly(seed) {                // Algorithm 30 + 14
+    const rd = xof(168, seed), a = new Array(N);
+    for (let j = 0; j < N;) {
+      const b = rd(3), z = ((b[2] & 127) << 16) | (b[1] << 8) | b[0];
+      if (z < Q) a[j++] = z;
+    }
+    return a;
+  }
+
+  function sampleInBall(ct, tau) {           // Algorithm 29 (rho = the whole commitment hash c~)
+    const rd = xof(136, ct), s = rd(8), c = new Array(N).fill(0);
+    for (let i = N - tau; i < N; i++) {
+      let j; do { j = rd(1)[0]; } while (j > i);
+      const h = (s[(i + tau - N) >> 3] >> ((i + tau - N) & 7)) & 1;
+      c[i] = c[j]; c[j] = h ? Q - 1 : 1;
+    }
+    return c;
+  }
+
+  function hintUnpack(y, off, k, omega) {    // Algorithm 21; null if malformed
+    const h = Array.from({ length: k }, () => new Array(N).fill(0));
+    let index = 0;
+    for (let i = 0; i < k; i++) {
+      const end = y[off + omega + i];
+      if (end < index || end > omega) return null;
+      const first = index;
+      while (index < end) {
+        if (index > first && y[off + index - 1] >= y[off + index]) return null;
+        h[i][y[off + index]] = 1; index++;
+      }
+    }
+    for (let i = index; i < omega; i++) if (y[off + i] !== 0) return null;
+    return h;
+  }
+
+  function useHint(hint, r, g2) {            // Algorithms 36 + 40
+    const m = (Q - 1) / (2 * g2), rp = mod(r);
+    let r0 = rp % (2 * g2); if (r0 > g2) r0 -= 2 * g2;
+    let r1;
+    if (rp - r0 === Q - 1) { r1 = 0; r0 -= 1; } else r1 = (rp - r0) / (2 * g2);
+    if (!hint) return r1;
+    return r0 > 0 ? (r1 + 1) % m : (r1 - 1 + m) % m;
+  }
+
+  function concat(...parts) {
+    const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+    let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  }
+
+  // Verify_internal (Algorithm 8). getMu(pk) returns the 64-byte message representative mu.
+  function core(name, pk, sig, getMu) {
+    const P = PARAMS[name];
+    if (!P) throw new Error("unknown parameter set " + name);
+    const { k, l, tau, beta, g1, g2, omega, lambda } = P;
+    const zbits = bitlen(2 * g1 - 1), cl = lambda / 4, w1bits = bitlen((Q - 1) / (2 * g2) - 1);
+    if (pk.length !== 32 + 320 * k || sig.length !== cl + 32 * zbits * l + omega + k) return false;
+    // pkDecode (Algorithm 23)
+    const rho = pk.subarray(0, 32);
+    const t1 = []; for (let i = 0; i < k; i++) t1.push(unpack(pk, 32 + 320 * i, 10, N));
+    // sigDecode (Algorithm 27)
+    const ct = sig.subarray(0, cl), z = [];
+    for (let i = 0; i < l; i++) z.push(unpack(sig, cl + 32 * zbits * i, zbits, N).map(v => g1 - v));
+    const h = hintUnpack(sig, cl + 32 * zbits * l, k, omega);
+    if (!h) return false;
+    for (const zi of z) for (const v of zi) if (Math.abs(v) >= g1 - beta) return false;   // ||z||inf < g1 - beta
+    const mu = getMu(pk);
+    const c = ntt(sampleInBall(ct, tau));
+    const zh = z.map(zi => ntt(zi.map(mod)));
+    const w1 = [];
+    for (let i = 0; i < k; i++) {
+      const acc = new Array(N).fill(0);
+      for (let j = 0; j < l; j++) {
+        const a = rejNttPoly(concat(rho, new Uint8Array([j, i])));
+        for (let n = 0; n < N; n++) acc[n] = mod(acc[n] + mul(a[n], zh[j][n]));
+      }
+      const t = ntt(t1[i].map(v => mul(v, 1 << D)));
+      for (let n = 0; n < N; n++) acc[n] = mod(acc[n] - mul(c[n], t[n]));
+      invNtt(acc);
+      w1.push(acc.map((v, n) => useHint(h[i][n], v, g2)));
+    }
+    // w1Encode (Algorithm 28): SimpleBitPack, little-endian bit stream
+    const enc = new Uint8Array(32 * w1bits * k);
+    let acc = 0, have = 0, p = 0;
+    for (const poly of w1) for (const v of poly) {
+      acc |= v << have; have += w1bits;
+      while (have >= 8) { enc[p++] = acc & 255; acc >>>= 8; have -= 8; }
+    }
+    const ct2 = shake256(concat(mu, enc), cl);
+    let diff = 0; for (let i = 0; i < cl; i++) diff |= ct[i] ^ ct2[i];
+    return diff === 0;
+  }
+
+  // Pure ML-DSA.Verify (Algorithm 3): M' = 0 || |ctx| || ctx || M; mu = H(H(pk, 64) || M', 64)
+  function verify(name, pk, msg, sig, ctx) {
+    ctx = ctx || new Uint8Array(0);
+    if (ctx.length > 255) return false;
+    return core(name, pk, sig, p => shake256(concat(shake256(p, 64), new Uint8Array([0, ctx.length]), ctx, msg), 64));
+  }
+  // Test entry points (NIST ACVP "internal" groups): M' given directly, or mu given directly
+  const verifyInternal = (name, pk, mPrime, sig) => core(name, pk, sig, p => shake256(concat(shake256(p, 64), mPrime), 64));
+  const verifyMu = (name, pk, mu, sig) => mu.length === 64 && core(name, pk, sig, () => mu);
+
+  const api = { verify, verifyInternal, verifyMu, shake128, shake256, PARAMS: Object.keys(PARAMS) };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.MLDSA = api;
+})(typeof self !== "undefined" ? self : this);
+</script>
+<script>
+{
+  // The invisible layer: one hash field under the whole page, anchored to the page (it scrolls with the content).
+  const cv = document.getElementById("field"), ctx = cv.getContext("2d"), root = document.documentElement;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  root.classList.add(coarse ? "touch" : "mouse");
+  const HEX = "0123456789abcdef", ACCENT = [111, 211, 242], WHITE = [244, 244, 248];
+  // two depth layers: far (small, dim, slow parallax, rows offset by half a row so lines never stack) and near
+  const LAYERS = [{ px: 7, py: 12, yoff: 6, font: 10, alpha: .38, par: .010 }, { px: 9, py: 16, yoff: 0, font: 12, alpha: .85, par: .022 }];
+  const SOFT = 44, FLOOR = .1, BAND = 128;   // text halo: field fades to 10% over 44 px toward text, no hard edges
+  const INTRO = 1800, HOLD = 3000;            // opening sweep; inspect panel closes by itself after 3 s
+  let TX = [], synthetic = false, VW = 0, VH = 0, PH = 0, CH = 0, anchor = -1, dirty = null, dpr = 1, grids = [], bands = [];
+  let pointer = null, client = null, trail = [], ripples = [], raf = 0, last = 0, visible = true, sx = 0, sy = 0, pinned = null;
+  let introAt = 0, lastMove = 0;
+
+  const seeded = i => { let s = (i * 2654435761) >>> 0; s ^= s >>> 15; s = Math.imul(s, 2246822519) >>> 0; s ^= s >>> 13; return (s >>> 0) / 4294967296; };
+  const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  const TEXT = ".top, .kicker span, h1 .ln > span, .lede, .hint > *, .src, .shead > *, .console, .card, .pcard, .figs, .srcs, .channels, .principles li, .chain li, .keycard > div, .cgrid > div, footer .frow";
+
+  const SY = () => Math.max(0, Math.min(scrollY, PH - VH));   // macOS/iOS rubber-band overscroll must not move the field
+  function layout() {
+    const vw = root.clientWidth, vh = innerHeight, ph = Math.max(root.scrollHeight, vh), d = Math.min(2, devicePixelRatio || 1);
+    // the canvas is part of the page (scrolls natively, no lag behind the text): the screen plus 30 % above and below.
+    // It is reallocated only when its size really changes (reallocation is what made scrolling stutter).
+    const ch = Math.min(ph, Math.round(vh * 1.6));
+    if (vw !== VW || ch !== CH || d !== dpr) {
+      cv.width = Math.round(vw * d); cv.height = Math.round(ch * d); cv.style.width = vw + "px"; cv.style.height = ch + "px"; anchor = -1; dirty = null;
+    }
+    VW = vw; VH = vh; PH = ph; CH = ch; dpr = d;
+    const scale = VW < 600 ? .9 : 1, old = grids;
+    grids = LAYERS.map((L, li) => {
+      const px = L.px * scale, py = L.py * scale, cols = Math.ceil(VW / px) + 2, rows = Math.ceil(PH / py) + 2, o = old[li];
+      if (o && o.cols === cols && o.rows === rows && o.px === px && o.txn === TX.length) return o;   // nothing changed: keep as is
+      const n = cols * rows, op = new Float32Array(n), scr = new Float32Array(n), vary = new Float32Array(n), src = new Int32Array(n);
+      const offset = li * 1517 * 64, total = TX.length * 64 || 1;    // layers start at different txids
+      for (let i = 0; i < n; i++) { src[i] = (offset + i) % total; vary[i] = .72 + seeded(i + li * 99991) * .5; }
+      const g = { ...L, yoff: L.yoff * scale, px, py, cols, rows, op, scr, vary, src, att: new Float32Array(n).fill(-1), txn: TX.length, active: new Set() };
+      if (o && o.cols === cols) { const m = Math.min(n, o.op.length); g.op.set(o.op.subarray(0, m)); for (const i of o.active) if (i < m) g.active.add(i); }
+      return g;
+    });
+    remask();
+  }
+  function remask() {                         // text boxes in page coordinates, bucketed by 128 px bands
+    const y0 = SY(); bands = [];
+    for (const g of grids) g.att.fill(-1);
+    for (const e of document.querySelectorAll(TEXT)) {
+      for (const b of e.getClientRects()) {
+        if (!b.width || !b.height) continue;
+        const m = { x0: b.left - 4, x1: b.right + 4, y0: b.top + y0 - 2, y1: b.bottom + y0 + 2 };
+        for (let k = Math.floor((m.y0 - SOFT) / BAND); k <= Math.floor((m.y1 + SOFT) / BAND); k++) (bands[k] = bands[k] || []).push(m);
+      }
+    }
+    kick();
+  }
+  function textAtten(x, y) {           // 1 far from text, smoothly down to FLOOR on it (rounded, soft halo)
+    const list = bands[Math.floor(y / BAND)]; if (!list) return 1;
+    let a = 1;
+    for (const m of list) {
+      const dx = Math.max(m.x0 - x, 0, x - m.x1), dy = Math.max(m.y0 - y, 0, y - m.y1);
+      if (dx >= SOFT || dy >= SOFT) continue;
+      const f = Math.min(1, Math.hypot(dx, dy) / SOFT), v = FLOOR + (1 - FLOOR) * f * f * (3 - 2 * f);
+      if (v < a) a = v;
+    }
+    return a;
+  }
+  const attOf = (g, i, x, y) => { let a = g.att[i]; if (a < 0) a = g.att[i] = textAtten(x + g.dx, y + g.dy); return a; };   // cached per cell (at rest position)
+  const charAt = k => TX.length ? TX[(k / 64) | 0][k % 64] : "0";
+  function raise(g, i, v, now, dt, crisp) {
+    if (v <= g.op[i]) return;
+    if (reduce.matches || crisp) { if (g.op[i] < .05 && !reduce.matches) g.scr[i] = now + 90 + seeded(i + (now | 0)) * 140; g.op[i] = v; }
+    else {
+      if (g.op[i] < .05) g.scr[i] = now + 120 + seeded(i + (now | 0)) * 120;   // start decoding
+      g.op[i] = Math.min(1, g.op[i] + (v - g.op[i]) * Math.min(1, dt / 110));
+    }
+    g.active.add(i);
+  }
+
+  function frame(t) {
+    raf = 0;
+    const dt = last ? Math.min(64, t - last) : 16; last = t;
+    const now = performance.now(), persist = reduce.matches ? 0 : 750, R = Math.max(100, Math.min(150, VW * .09)), top = SY();
+    trail = trail.filter(p => now - p.t < persist);
+    const samples = (pointer ? [{ ...pointer, t: now }, ...trail] : trail.slice()).map(s => ({ ...s, str: 1 - (now - s.t) / (persist || 1), rr: R * (1 - (now - s.t) / (persist || 1) * .45) }));
+    if (pinned) samples.push({ ...pinned, str: 1, rr: R });
+    let intro = false;
+    if (introAt && !reduce.matches) {        // opening: a band of decoding hashes sweeps across the first screen
+      const p = (now - introAt) / INTRO;
+      if (p >= 0 && p < 1) {
+        intro = true;
+        const x = -120 + (VW + 240) * ease(p), str = .75 * Math.sin(Math.PI * Math.min(1, p * 1.15));
+        for (let y = top - 20; y < top + VH + 60; y += 64) samples.push({ x: x + Math.sin(y / 140 + p * 4) * 50, y, str, rr: 96 });
+      } else if (p >= 1) introAt = 0;
+      else intro = true;
+    }
+    const tx = client && !reduce.matches ? client.x - VW / 2 : 0, ty = client && !reduce.matches ? client.y - VH / 2 : 0;
+    sx += (tx - sx) * Math.min(1, dt / 220); sy += (ty - sy) * Math.min(1, dt / 220);
+    if (anchor < 0 || top < anchor + 40 || top + VH > anchor + CH - 40) {   // move the canvas only when the view nears its edge
+      anchor = Math.max(0, Math.min(PH - CH, Math.round(top - (CH - VH) / 2))); cv.style.top = anchor + "px"; dirty = null;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (dirty) { if (dirty[1] > dirty[0]) ctx.clearRect(dirty[0] - 10, dirty[2] - 12, dirty[1] - dirty[0] + 20, dirty[3] - dirty[2] + 24); }
+    else ctx.clearRect(0, 0, VW, CH);                    // clear only where glyphs were drawn last frame
+    const box = [1e9, -1e9, 1e9, -1e9]; let lastCol = null;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    let busy = intro || Math.abs(tx - sx) + Math.abs(ty - sy) > .5;
+    ripples = ripples.filter(rp => (now - rp.t) * rp.speed < rp.max);
+    const decay = reduce.matches ? 1 : Math.exp(-dt / 260);
+    for (const g of grids) {
+      const ox = -sx * g.par, oy = -sy * g.par + g.yoff; g.dx = sx * g.par; g.dy = sy * g.par;
+      ctx.font = `${g.font}px "Space Mono", ui-monospace, monospace`;
+      for (const s of samples) {          // raise opacity near the pointer and its recent path
+        const rr = s.rr, str = s.str;
+        if (str <= 0) continue;
+        const c0 = Math.max(0, Math.floor((s.x - ox - rr) / g.px)), c1 = Math.min(g.cols - 1, Math.ceil((s.x - ox + rr) / g.px));
+        const r0 = Math.max(0, Math.floor((s.y - oy - rr) / g.py)), r1 = Math.min(g.rows - 1, Math.ceil((s.y - oy + rr) / g.py));
+        for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+          const i = r * g.cols + c, x = c * g.px + ox, y = r * g.py + oy;
+          const d = Math.hypot(x - s.x, y - s.y) / (rr * g.vary[i]);
+          if (d < 1) raise(g, i, (1 - d * d) ** 2 * str * attOf(g, i, x, y), now, dt, false);
+        }
+      }
+      for (const rp of ripples) {         // click: a ring of decoding hashes travels outward
+        const rad = (now - rp.t) * rp.speed, W = 20, str = rp.s * (1 - rad / rp.max) ** 1.3;
+        const ra = Math.max(0, Math.floor((rp.y - oy - rad - W) / g.py)), rb = Math.min(g.rows - 1, Math.ceil((rp.y - oy + rad + W) / g.py));
+        for (let r = ra; r <= rb; r++) {
+          const y = r * g.py + oy, dy = Math.abs(y - rp.y);
+          if (dy > rad + W) continue;
+          const outer = Math.sqrt((rad + W) ** 2 - dy * dy), inner = dy < rad - W ? Math.sqrt((rad - W) ** 2 - dy * dy) : -1;
+          for (const [a, b] of inner < 0 ? [[rp.x - outer, rp.x + outer]] : [[rp.x - outer, rp.x - inner], [rp.x + inner, rp.x + outer]]) {
+            for (let c = Math.max(0, Math.floor((a - ox) / g.px)); c <= Math.min(g.cols - 1, Math.ceil((b - ox) / g.px)); c++) {
+              const x = c * g.px + ox, k = 1 - Math.abs(Math.hypot(x - rp.x, y - rp.y) - rad) / W;
+              if (k > 0) { const j = r * g.cols + c; raise(g, j, k * str * attOf(g, j, x, y), now, dt, true); }
+            }
+          }
+        }
+      }
+      const near = g === grids[0] ? grids[1] : null;
+      for (const i of g.active) {         // draw visible active cells; decay all; drop the faded ones
+        const o = g.op[i];
+        if (o < .012) { g.op[i] = 0; g.active.delete(i); continue; }
+        const r = (i / g.cols) | 0, c = i - r * g.cols, x = c * g.px + ox, yp = r * g.py + oy, y = yp - anchor;
+        if (y > -20 && y < CH + 20) {
+          const scrambling = g.scr[i] > now;
+          const ch = scrambling ? HEX[(Math.random() * 16) | 0] : charAt(g.src[i]);
+          const col = !scrambling && o > .9 && g.vary[i] > 1.17 ? WHITE : ACCENT;
+          let a = o * g.alpha * (scrambling ? .6 : 1);
+          if (near) {                     // far glyph right under a lit near glyph: dim it, so rows never read as a bright stripe
+            const nox = -sx * near.par, noy = -sy * near.par, nr = Math.round((yp - noy) / near.py);
+            if (Math.abs(nr * near.py + noy - yp) < 6) { const nc = Math.round((x - nox) / near.px), j = nr * near.cols + nc; if (near.op[j] > .12) a *= .3; }
+          }
+          if (col !== lastCol) { ctx.fillStyle = col === WHITE ? "#EAF5F3" : "#8FB0FF"; lastCol = col; }
+          ctx.globalAlpha = a > 1 ? 1 : a;
+          ctx.fillText(ch, x, y);
+          if (x < box[0]) box[0] = x; if (x > box[1]) box[1] = x; if (y < box[2]) box[2] = y; if (y > box[3]) box[3] = y;
+          if (scrambling) busy = true;
+        }
+        g.op[i] = o * decay;
+        if (!reduce.matches) busy = true;
+      }
+    }
+    dirty = box; ctx.globalAlpha = 1;
+    if (ripples.length) busy = true;
+    if (now - lastMove > 2500 && !intro && !ripples.length && !trail.length) busy = false;   // pointer at rest: picture is steady, stop drawing
+    if ((busy || (pointer && !reduce.matches && now - lastMove < 2500) || trail.length) && visible) raf = requestAnimationFrame(frame); else last = 0;
+  }
+  function kick() { if (!raf && visible) raf = requestAnimationFrame(frame); }
+  function ripple(cx, cy, s = .85, max = 520) {
+    if (reduce.matches) return;
+    ripples.push({ x: cx, y: cy + SY(), t: performance.now(), s, max, speed: .62 }); lastMove = performance.now(); kick();
+  }
+
+  const pageAt = (cx, cy) => ({ x: cx, y: cy + SY() });
+  function move(cx, cy) {
+    client = { x: cx, y: cy }; lastMove = performance.now();
+    const p = pageAt(cx, cy), t = performance.now();
+    if (pointer && (!trail.length || Math.hypot(trail[0].x - pointer.x, trail[0].y - pointer.y) > 12)) trail.unshift({ ...pointer, t });
+    if (trail.length > 24) trail.length = 24;
+    pointer = p; kick();
+  }
+  const clearAll = () => { for (const g of grids) { g.op.fill(0); g.active.clear(); } };
+  const ins = document.getElementById("inspect");
+  addEventListener("pointermove", e => { if (!reduce.matches && (e.clientX || e.clientY || e.movementX || e.movementY)) move(e.clientX, e.clientY); }, { passive: true });
+  addEventListener("scroll", () => { if (client && !reduce.matches && !coarse) move(client.x, client.y); else kick(); }, { passive: true });
+  addEventListener("pointerdown", e => {
+    if (ins.contains(e.target) || e.target.id === "qgo") return;
+    if (reduce.matches) { clearAll(); pinned = pageAt(e.clientX, e.clientY); }
+    else { if (e.pointerType === "touch") move(e.clientX, e.clientY); ripple(e.clientX, e.clientY, e.target.closest("button,a") ? 1 : .7); }
+    kick();
+  }, { passive: true });
+  addEventListener("pointerup", e => { if (e.pointerType === "touch") { pointer = null; client = null; kick(); } }, { passive: true });
+  root.addEventListener("pointerleave", () => { pointer = null; client = null; if (pinned) { pinned = null; clearAll(); } kick(); });
+  addEventListener("pointercancel", () => { pointer = null; kick(); });
+  addEventListener("click", e => {          // click on a resolved glyph in empty space opens its transaction
+    if (e.target.closest("a,button,aside,h1,h2,h3,p,li,nav,time,strong,span,form,input,label,fieldset,#qout") || !TX.length || synthetic) return;
+    if (getSelection && String(getSelection())) return;
+    const g = grids[1], ox = -sx * g.par, oy = -sy * g.par, p = pageAt(e.clientX, e.clientY);
+    const c = Math.round((p.x - ox) / g.px), r = Math.round((p.y - oy) / g.py), i = r * g.cols + c;
+    if (c < 0 || r < 0 || c >= g.cols || r >= g.rows || g.op[i] < .3) return;
+    inspect((g.src[i] / 64) | 0);
+  });
+
+  // text that decodes into place, character by character (mono only, final text is set at the end)
+  function decode(el, final, dur, alphabet) {
+    if (reduce.matches) { el.textContent = final; return; }
+    const t0 = performance.now(), chars = [...final];
+    const step = () => {
+      const p = (performance.now() - t0) / dur;
+      if (p >= 1) { el.textContent = final; return; }
+      el.textContent = chars.map((ch, j) => j / chars.length < p * 1.15 - .15 || !alphabet.includes(ch.toLowerCase()) ? ch : alphabet[(Math.random() * alphabet.length) | 0]).join("");
+      requestAnimationFrame(step);
+    };
+    step();
+  }
+
+  // inspect panel: opens with the txid decoding, closes by itself after 3 s; pauses while pointed at or focused
+  const bar = document.getElementById("ins-bar");
+  let left = 0, held = false, tPrev = 0, timer = 0, outT = 0;
+  function tick(t) {
+    timer = 0;
+    if (ins.hidden) return;
+    if (!held) left -= t - tPrev;
+    tPrev = t;
+    bar.style.transform = `scaleX(${Math.max(0, left / HOLD).toFixed(4)})`;
+    if (left <= 0) { closePanel(false); return; }
+    timer = requestAnimationFrame(tick);
+  }
+  function inspect(k) {
+    const id = TX[k];
+    clearTimeout(outT); ins.classList.remove("out");
+    decode(document.getElementById("ins-id"), id, 650, HEX);
+    document.getElementById("ins-pos").textContent = `Position ${k.toLocaleString("en-US")} of ${TX.length.toLocaleString("en-US")} in block 840,000${k === 0 ? " (coinbase)" : ""}.`;
+    document.getElementById("ins-link").href = "https://mempool.space/tx/" + id;
+    ins.hidden = false; void ins.offsetWidth; ins.classList.add("on");
+    left = HOLD; tPrev = performance.now(); held = ins.matches(":hover") || ins.contains(document.activeElement);
+    ins.classList.toggle("held", held);
+    cancelAnimationFrame(timer); timer = requestAnimationFrame(tick);
+  }
+  function closePanel(byUser) {
+    cancelAnimationFrame(timer); timer = 0;
+    const back = ins.contains(document.activeElement);
+    ins.classList.remove("on"); ins.classList.add("out");
+    outT = setTimeout(() => { ins.hidden = true; ins.classList.remove("out"); }, reduce.matches ? 0 : 260);
+    if (byUser || back) document.getElementById("sample").focus({ preventScroll: true });
+  }
+  const hold = v => { held = v; ins.classList.toggle("held", v); if (!v) tPrev = performance.now(); };
+  ins.addEventListener("pointerenter", () => hold(true));
+  ins.addEventListener("pointerleave", () => { if (!ins.contains(document.activeElement)) hold(false); });
+  ins.addEventListener("focusin", () => hold(true));
+  ins.addEventListener("focusout", e => { if (!ins.contains(e.relatedTarget) && !ins.matches(":hover")) hold(false); });
+  document.getElementById("ins-close").addEventListener("click", () => closePanel(true));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !ins.hidden) closePanel(true); });
+  const sample = document.getElementById("sample");
+  sample.addEventListener("click", e => {
+    if (!TX.length || synthetic) return;
+    const b = sample.getBoundingClientRect();
+    if (!e.detail) ripple(b.left + b.width / 2, b.top + b.height / 2, 1);   // keyboard press: ripple from the button
+    inspect((seeded(Date.now() & 0xffff) * TX.length) | 0);
+  });
+
+  // sections arrive as they scroll into view; figures decode into their values
+  const REVEAL = ".figs div";          // only the figures arrive; all other content is visible from the start
+  if (!reduce.matches && "IntersectionObserver" in window) {
+    const groups = new Map();
+    for (const e of document.querySelectorAll(REVEAL)) {
+      const p = e.parentElement, n = groups.get(p) || 0; groups.set(p, n + 1);
+      e.style.setProperty("--i", Math.min(n, 8)); e.classList.add("rv");
+    }
+    const io = new IntersectionObserver(es => {
+      for (const en of es) if (en.isIntersecting) {
+        const e = en.target; e.classList.add("in"); io.unobserve(e);
+        const s = e.querySelector(".figs strong") || (e.parentElement.classList.contains("figs") ? e.querySelector("strong") : null);
+        if (s) setTimeout(() => decode(s, s.textContent, 900, "0123456789"), 180 + 90 * +e.style.getPropertyValue("--i"));
+      }
+    }, { rootMargin: "0px 0px -8% 0px", threshold: .01 });
+    for (const e of document.querySelectorAll(".rv")) io.observe(e);
+    root.classList.add("reveal");
+    let mt = 0;                               // re-measure text once the arrivals settle (cheap: no canvas or grid work)
+    document.addEventListener("transitionend", e => { if (e.target.classList && e.target.classList.contains("rv")) { clearTimeout(mt); mt = setTimeout(remask, 150); } });
+  }
+
+  let ADDRCHECK = null;                     // shared by the quantum and the risk check
+  // Free quantum check: recognises the address type by its format and shows the verdict precomputed by our rules (qaddr-1.0).
+  // Nothing is sent or looked up online; the verdict table is a static file of this site.
+  {
+    const form = document.getElementById("qform"), qin = document.getElementById("qin"), out = document.getElementById("qout"), warn = document.getElementById("qwarn");
+    const mk = (t, txt, cls) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
+    const SCALE = [["Q0", "not exposed"], ["Q1", "exposed off-chain"], ["Q2", "exposed on-chain"], ["Q3", "exposed by design"]];
+    let Q = null, QK = null, qid = 0;
+    const secret = v => v.split(/\s+/).length >= 12 || /^(0x)?[0-9a-fA-F]{64}$/.test(v) || /^[5KL][1-9A-HJ-NP-Za-km-z]{50,51}$/.test(v) || /^[xyzt]prv/i.test(v);
+    const norm = v => /^(0x|bc1)/i.test(v) ? v.toLowerCase() : v;
+    const qkind = k => /^0x[0-9a-f]{40}$/.test(k) ? "evm" : /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(k) ? "tron"
+      : /^1[1-9A-HJ-NP-Za-km-z]{25,34}$/.test(k) ? "p2pkh" : /^3[1-9A-HJ-NP-Za-km-z]{25,34}$/.test(k) ? "p2sh"
+      : /^bc1p[02-9ac-hj-np-z]{58}$/.test(k) ? "p2tr" : /^bc1q[02-9ac-hj-np-z]{38}$/.test(k) ? "p2wpkh" : /^bc1q[02-9ac-hj-np-z]{58}$/.test(k) ? "p2wsh" : null;
+    const load = () => Q ? Promise.resolve(Q) : fetch("data/quantum.json").then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))).then(d => (Q = d));
+    function list(tag, items, cls) { const l = mk(tag, null, cls); for (const t of items) l.append(mk("li", t)); return l; }
+    function block(title, el, wide) { const d = mk("div", null, wide ? "wide" : null); d.append(mk("h3", title), el); return d; }
+    function verdict(first) {
+      const sp = (out.querySelector("input[name=qs]:checked") || { value: "unknown" }).value, off = out.querySelector("#qo")?.checked ? 1 : 0;
+      const v = Q.verdicts[`${QK}|${sp}|${off}`], lv = v.l, n = lv === "Q?" ? -1 : +lv[1];
+      out.className = (lv === "Q?" ? "qu" : "q" + n) + (first ? " arrive" : "");
+      const sc = mk("ol", null, "qscale"); sc.setAttribute("aria-label", "Exposure scale");
+      SCALE.forEach(([k, t], i) => { const li = mk("li", null, i === n ? "on" : null); li.append(mk("b", k), t); if (i === n) li.setAttribute("aria-current", "true"); sc.append(li); });
+      const head = mk("div", null, "qhead"), big = mk("strong", lv), title = v.t.replace(/^Q.:\s*/, "");
+      head.append(big, mk("span", title[0].toUpperCase() + title.slice(1)));
+      const res = out.querySelector(".qres") || mk("div", null, "qres");
+      const cols = mk("div", null, "qcols");
+      cols.append(block("Why", list("ul", v.r)), block("What to do", list("ul", v.a)));
+      const mv = Q.move?.[QK]?.[lv];
+      if (mv?.length) cols.append(block("Move plan", list("ol", mv), true));
+      cols.append(block("Keep in mind", list("ul", v.lim, "lim"), true));
+      res.replaceChildren(sc, head, cols, mk("p", `Method ${Q.method}${mv?.length ? ", move steps " + Q.move_method : ""}. The verdict follows from the address type and your answers above; nothing was looked up online.`, "meta qmeth"));
+      if (!res.parentNode) out.append(res);
+      if (!reduce.matches && first) { let k = 0; const t = setInterval(() => { big.textContent = k++ < 8 ? "Q" + "0123?"[(Math.random() * 5) | 0] : lv; if (k > 8) clearInterval(t); }, 45); }
+      relayoutSoon();
+    }
+    function show(k) {
+      QK = qkind(k);
+      const id = ++qid;
+      out.replaceChildren(); out.className = "";
+      if (!QK) { out.append(mk("p", "This does not look like a supported address. Supported: Bitcoin (1…, 3…, bc1q…, bc1p…), Ethereum and EVM networks (0x… with 40 hex characters), Tron (T…).")); relayoutSoon(); return; }
+      load().then(() => {
+        if (id !== qid) return;
+        const intro = mk("p", "Address type: " + Q.kinds[QK], "meta qtype");
+        out.append(intro);
+        if (QK !== "p2tr") {
+          const acc = QK === "evm" || QK === "tron", fs = mk("fieldset", null, "qask"), seg = mk("div", null, "qseg");
+          fs.append(mk("legend", acc ? "Has this account ever sent a transaction?" : "Have funds ever been sent from this address?"));
+          [["yes", "Yes"], ["no", "No"], ["unknown", "Don't know"]].forEach(([v, t]) => {
+            const i = mk("input"); i.type = "radio"; i.name = "qs"; i.value = v; i.id = "qs-" + v; i.checked = v === "unknown";
+            i.addEventListener("change", () => verdict(false));
+            const l = mk("label", t); l.htmlFor = i.id; seg.append(i, l);
+          });
+          fs.append(seg);
+          const lab = mk("label", null, "qoff"), c = mk("input"); c.type = "checkbox"; c.id = "qo"; c.addEventListener("change", () => verdict(false));
+          lab.append(c, mk("span", acc ? "This account has signed messages (site logins, permits, proofs of ownership)." : "A message signed with this address was published, or the wallet's xpub was given to a service."));
+          out.append(fs, lab);
+        }
+        verdict(true);
+      }).catch(e => { if (id === qid) { out.replaceChildren(mk("p", "The check could not load its rules (" + e.message + "). Please reload the page.")); } });
+    }
+    // ADDRCHECK-BEGIN — checksum of the address, computed in the browser (nothing is sent):
+    // base58check (Bitcoin 1…/3…, Tron T…, Litecoin L…/M…, Dogecoin D…/A…/9…, Dash X…/7…, Zcash t1…/t3…), bech32/bech32m
+    // (BIP173/BIP350, bc1… and ltc1…), CashAddr (Bitcoin Cash), Monero (block base58 + Keccak-256), EIP-55 for mixed-case
+    // 0x addresses. Solana addresses carry no checksum: only their length (32 bytes) can be checked.
+    const AC = (() => {
+      const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz", BCH = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+      const sha = async b => new Uint8Array(await crypto.subtle.digest("SHA-256", b));
+      function b58(s) {
+        let n = 0n; for (const c of s) { const i = B58.indexOf(c); if (i < 0) return null; n = n * 58n + BigInt(i); }
+        const out = []; while (n > 0n) { out.unshift(Number(n & 255n)); n >>= 8n; }
+        for (const c of s) { if (c !== "1") break; out.unshift(0); }
+        return Uint8Array.from(out);
+      }
+      async function b58c(s, ver) {         // version bytes + 20-byte hash + 4-byte checksum
+        const b = b58(s);
+        if (!b || b.length !== ver.length + 24 || ver.some((x, i) => b[i] !== x)) return false;
+        const n = b.length - 4, h = await sha(await sha(b.slice(0, n)));
+        return h[0] === b[n] && h[1] === b[n + 1] && h[2] === b[n + 2] && h[3] === b[n + 3];
+      }
+      const base58check = (s, version) => b58c(s, [version]);
+      const B58VER = [[0x00], [0x05], [0x41], [0x30], [0x32], [0x1e], [0x16], [0x4c], [0x10], [0x1c, 0xb8], [0x1c, 0xbd]];
+      function cashaddr(a) {               // Bitcoin Cash CashAddr, mainnet, 160-bit P2PKH/P2SH
+        if (a !== a.toLowerCase() && a !== a.toUpperCase()) return false;
+        a = a.toLowerCase(); if (a.startsWith("bitcoincash:")) a = a.slice(12);
+        const d = []; for (const c of a) { const i = BCH.indexOf(c); if (i < 0) return false; d.push(i); }
+        if (d.length !== 42 || (d[33] & 3)) return false;
+        const G = [0x98f2bc8e61n, 0x79b76d99e2n, 0xf33e5fb3c4n, 0xae2eabe2a8n, 0x1e4f43e470n]; let c = 1n;
+        for (const x of [...[..."bitcoincash"].map(ch => ch.charCodeAt(0) & 31), 0, ...d]) {
+          const c0 = c >> 35n; c = ((c & 0x07ffffffffn) << 5n) ^ BigInt(x);
+          for (let i = 0; i < 5; i++) if ((c0 >> BigInt(i)) & 1n) c ^= G[i];
+        }
+        if (c !== 1n) return false;
+        const ver = (d[0] << 3) | (d[1] >> 2); return ver === 0 || ver === 8;
+      }
+      function xmr(a) {                    // Monero: block base58 (8 bytes per 11 characters), Keccak-256 checksum
+        const SZ = [0, -1, 1, 2, -1, 3, 4, 5, -1, 6, 7, 8], out = [];
+        for (let o = 0; o < a.length; o += 11) {
+          const blk = a.slice(o, o + 11), nb = SZ[blk.length]; if (!(nb >= 0)) return false;
+          let n = 0n; for (const c of blk) { const i = B58.indexOf(c); if (i < 0) return false; n = n * 58n + BigInt(i); }
+          if (n >> BigInt(8 * nb)) return false;
+          for (let k = nb - 1; k >= 0; k--) out.push(Number((n >> BigInt(8 * k)) & 255n));
+        }
+        const raw = Uint8Array.from(out), L = { 18: 69, 42: 69, 19: 77 }[raw[0]];
+        if (raw.length !== L) return false;
+        const h = keccak256(raw.slice(0, -4)), t = raw.length - 4;
+        return h[0] === raw[t] && h[1] === raw[t + 1] && h[2] === raw[t + 2] && h[3] === raw[t + 3];
+      }
+      const solana = a => a.length >= 32 && a.length <= 44 && (b58(a) || []).length === 32;
+      function polymod(v) {
+        const G = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3]; let c = 1;
+        for (const x of v) { const t = c >>> 25; c = ((c & 0x1ffffff) << 5) ^ x; for (let i = 0; i < 5; i++) if ((t >>> i) & 1) c ^= G[i]; }
+        return c >>> 0;
+      }
+      function segwit(a, want = "bc") {
+        if (a !== a.toLowerCase() && a !== a.toUpperCase()) return false;
+        a = a.toLowerCase(); const p = a.lastIndexOf("1"); if (p < 1 || a.length - p < 7 || a.length > 90) return false;
+        const hrp = a.slice(0, p); if (hrp !== want) return false;
+        const d = []; for (const c of a.slice(p + 1)) { const i = BCH.indexOf(c); if (i < 0) return false; d.push(i); }
+        const pm = polymod([...[...hrp].map(c => c.charCodeAt(0) >> 5), 0, ...[...hrp].map(c => c.charCodeAt(0) & 31), ...d]);
+        const ver = d[0]; if (ver > 16) return false;
+        if (pm !== (ver === 0 ? 1 : 0x2bc830a3)) return false;
+        let acc = 0, bits = 0; const prog = [];
+        for (const x of d.slice(1, -6)) { acc = (acc << 5) | x; bits += 5; if (bits >= 8) { bits -= 8; prog.push((acc >> bits) & 255); } }
+        if (bits >= 5 || (acc & ((1 << bits) - 1))) return false;
+        return ver === 0 ? prog.length === 20 || prog.length === 32 : prog.length >= 2 && prog.length <= 40;
+      }
+      function keccak256(bytes) {
+        const RC = ["0x1", "0x8082", "0x800000000000808a", "0x8000000080008000", "0x808b", "0x80000001", "0x8000000080008081",
+          "0x8000000000008009", "0x8a", "0x88", "0x80008009", "0x8000000a", "0x8000808b", "0x800000000000008b", "0x8000000000008089",
+          "0x8000000000008003", "0x8000000000008002", "0x8000000000000080", "0x800a", "0x800000008000000a", "0x8000000080008081",
+          "0x8000000000008080", "0x80000001", "0x8000000080008008"].map(BigInt);
+        const R = [0, 1, 62, 28, 27, 36, 44, 6, 55, 20, 3, 10, 43, 25, 39, 41, 45, 15, 21, 8, 18, 2, 61, 56, 14], M = (1n << 64n) - 1n;
+        const rot = (v, n) => n ? ((v << BigInt(n)) | (v >> BigInt(64 - n))) & M : v, s = new Array(25).fill(0n), rate = 136;
+        const p = new Uint8Array(Math.floor(bytes.length / rate) * rate + rate); p.set(bytes); p[bytes.length] ^= 1; p[p.length - 1] ^= 0x80;
+        for (let o = 0; o < p.length; o += rate) {
+          for (let i = 0; i < rate / 8; i++) { let v = 0n; for (let b = 7; b >= 0; b--) v = (v << 8n) | BigInt(p[o + 8 * i + b]); s[i] ^= v; }
+          for (let r = 0; r < 24; r++) {
+            const C = [0, 1, 2, 3, 4].map(x => s[x] ^ s[x + 5] ^ s[x + 10] ^ s[x + 15] ^ s[x + 20]);
+            for (let x = 0; x < 5; x++) { const D = C[(x + 4) % 5] ^ rot(C[(x + 1) % 5], 1); for (let y = 0; y < 25; y += 5) s[x + y] ^= D; }
+            const B = new Array(25);
+            for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) B[y + 5 * ((2 * x + 3 * y) % 5)] = rot(s[x + 5 * y], R[x + 5 * y]);
+            for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) s[x + 5 * y] = B[x + 5 * y] ^ ((~B[(x + 1) % 5 + 5 * y] & M) & B[(x + 2) % 5 + 5 * y]);
+            s[0] ^= RC[r];
+          }
+        }
+        const out = new Uint8Array(32); for (let i = 0; i < 4; i++) { let v = s[i]; for (let b = 0; b < 8; b++) { out[8 * i + b] = Number(v & 255n); v >>= 8n; } }
+        return out;
+      }
+      function eip55(a) {
+        const h = a.slice(2); if (h === h.toLowerCase() || h === h.toUpperCase()) return true;   // no checksum to check
+        const k = keccak256(new TextEncoder().encode(h.toLowerCase()));
+        for (let i = 0; i < 40; i++) {
+          const c = h[i]; if (!/[a-f]/i.test(c)) continue;
+          const hi = ((k[i >> 1] >> (i % 2 ? 0 : 4)) & 15) >= 8;
+          if ((c === c.toUpperCase()) !== hi) return false;
+        }
+        return true;
+      }
+      async function check(a) {
+        if (/^0x[0-9a-fA-F]{40}$/.test(a)) return eip55(a);
+        if (/^(bc1|BC1)/.test(a)) return segwit(a, "bc");
+        if (/^(ltc1|LTC1)/.test(a)) return segwit(a, "ltc");
+        if (/^(bitcoincash|BITCOINCASH):/.test(a)) return cashaddr(a);
+        if (/^[qpQP][0-9A-Za-z]{41}$/.test(a)) return cashaddr(a) || solana(a);
+        if (a.length === 95 || a.length === 106) return xmr(a);
+        if (a.length <= 36) for (const v of B58VER) if (await b58c(a, v)) return true;
+        return solana(a);
+      }
+      return { check, keccak256 };
+    })();
+    // ADDRCHECK-END
+    ADDRCHECK = AC;
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const v = qin.value.trim();
+      warn.hidden = true;
+      if (!v) { qin.focus(); return; }
+      if (secret(v)) { qin.value = ""; out.replaceChildren(); out.className = ""; warn.hidden = false; relayoutSoon(); return; }
+      { const b = document.getElementById("qgo").getBoundingClientRect(); ripple(b.left + b.width / 2, b.top + b.height / 2, 1, 700); }
+      const k = norm(v);
+      if (!qkind(k)) { show(k); return; }
+      AC.check(v).then(ok => ok ? show(k) : (out.replaceChildren(mk("p", "The checksum of this address is wrong, so it is probably mistyped or cut short. Copy it again from its source; never retype an address by hand.")), out.className = "", relayoutSoon()));
+    });
+    for (const b of form.querySelectorAll("[data-a]")) b.addEventListener("click", () => { qin.value = b.dataset.a; warn.hidden = true; show(b.dataset.a); });
+    qin.addEventListener("input", () => { if (secret(qin.value.trim())) { qin.value = ""; warn.hidden = false; out.replaceChildren(); out.className = ""; relayoutSoon(); } });
+    qin.addEventListener("focus", load, { once: true });
+  }
+
+  // Address risk check by partial lookup (wcheck.rangeidx): the server gets only a bucket number (first 2 hex digits
+  // of SHA-256("7typx-range/v1\0"+address)), never the address. Every bucket file exists, so whether an address is
+  // listed does not change what is fetched. The bucket's Merkle proof is checked against the root in range.json, and
+  // that root's two signatures against the lab root keys embedded below (via the working-key certificate).
+  {
+    const TRUST = {"required": ["ed25519", "ml-dsa-65"], "fingerprint": "7TYPX-SH59-WVU8-C4H9-LEQG-VVJ3-9GHM-QYDD-83AX", "root": {"ed25519": "3R8hqF43BX9sUcDH+HflkiuLGr0zpjnSAYmDwsOZY8g=", "ml-dsa-65": "eE+McDFKWUz1NbJoclH5M5mjr5QgkuPTe7K+SVM/tnfatAvIBTvkEfxe0dZbhVgwETpyd353C2vBs4DK29np8o44TtIBTSlGT1ZdhAPIah/TEns9VJhS8/M5t75tSrEEa392zNaU+dupdK1NbfjvL2Iit5/66yfgFoxs40e9f3RrOO/wwrXj8fV8xImczl4jmB1Yp4C2bNYVM3sxbYQCySTgASbm29nbD4cQzt9rSQZvpSRVaV+JujHcQ4fcbOp27AQ4Q3N4e7FJIG1WFElNUd8y2GqDDkKIAZRiTKV8+wPubrmNjphd7Dlp1+hP+7GxE76Jo+To8MOUBfDyWwM3b1WJ0M1/Hxsh3fyHAwdB/lgXJ6OK6vFbKkO7aPxJyUVGmp1eJo+Raguf1JPkNKjlSl4aHZNmPXeDgojC1EXZ+/1wzY8Qeh+NDc4w5YPZAXm7RSxdcDg42zYkgwR5iEBw3tr7gPH8AEWoL0R700MgXE56JJX7lSU5YbjnxCNklvhuUnklfLl1GcoBVlnMUJSB0coFLm8XI8VnU4steLN6mqU06dw6D18oSXQzwRYTClrmPlz0KKi43HsxZHNmMQMEIC4FAfyb72x6/lPgUaEEIE3prMz08sFzm54VmdljiKvO7OUqt/GX+TnnTTb5KJPfFJ3lGixm1PtovaQQwKoKosvEjVZWPoGA24LeFSegm+lWED6lcNuJBd+DfD/8aOVBwJOfvqlJsQrgJ1U+TeNmPJpbElkIQ2NEeCCUvTCqr/SCAQlv8ArzQPfRWHgpm+Hg1jheBAqm/Vq40bgveifsffAg2FxKyHy/1eQT1/fVskPuNj/PCUOrIfUnaOb/lZ/8wREFLqMAzvFSls9c2NXUKBGrP18lydrC9ZWxocmsjTvT2Cc7dRXxx7meSDuOLgpZHpOdSYQIH9qbQUwbu43KpWuXjSvrVMzOytp00GC9rmh4vIbuQSeMxBqADiYYkdaQhWis5eaDialhGesKjL+FTwQz5+avA9wFffJTmlsbwKzmLkYeRRptYeiUpUy370HUM/f4hoT/Z0cVKxPIziJRijBZnrMuPaz3yU37EgDxmKW48/cbVlIEVk3zdX7YqFp04ny5vErmSSgP6mzyYSdYw4ZWv2Avp2LEJ4Bf2jSuWQ+3RFQFG6NmdZMVC/rbniqP8mu9+U1a1hQumL52xIcK2zWIohBTNSCabJRr2dNMaO/+qGea3fUEO3bBBuOy/ShqDjw7n65ZRMZJcV37SqtG11u/Gb0AZpCyBc/JMy72ImTdoK4wqMr5DzBLp0NCHsRKVrzuZw4pD+lml5dZ/uqRxR3FKiMXBEqi/rHTizNRXObw4sWQIdp6YZUjdK+6jMP1u0HCEqQIyr5R5iqIMITM2yIPiBpeezuxVjwFqpEkcHyCFUrmIDYfdXI05Tn7di7H4xvfYQIv1MAFyU1WUnn5Zx5e8RQWF3o/oNv1aLDxqiPP5vDA11zk3NltdlqTfmtqQ1JCBzlCBqzfCszw9ZFV7n99ToaaB57x3RvbvlKYYFM5zPAOxmI27clpaLZ4hHIoYhebZwHpNBRP1yaSH1O7wAkuAIEETfJfIJ2IQCd3L7Xy+DARr3VA5fXbC0Q8nf0nZdNeIFTZvWhu/bncZtpfq21lYFhC/gBJpYZ6LLw9dNg23RuHoagei4uXB57m5Waiu2ItBxjaOcc3Tq83/iT7apCWuMF76IkonTG0S6ZFk5XRq5p57uwGvZ1z530MmNm6vdoZH1CD+LPdgitSjnART317HmoGQ61vcsvepTC3u7SMGgLWGXdOJQo7XNbOtbwXYwuKdg4A59HmHikYxyZ+ScTVfXNyXII+grhdtUIsOBwgjoxNyyuckXFTKJ0GLH1CQ07ykNHvxwoHR9sGC/+bDHFdmBnYa6k0j5nMQA2ZfxW/JTh4qpBkkLuxMmUzwT5yIN7rUMB4D+qM9LcqU1CPuhBKtLb0FtSDqN0yTV6Wxm+6DNhkUHF3CoJc259PFuUkWwqcqKIzLbXjePiM6rinwjsdlO1NMHT+2Unlb7PKqX3AX5ZZ9beYQLIDy/j1p4i6JxqLTpUfn4NPPlMedEXnQxrxCe/33w5hPxnNhsqdgD1TlXj5XHz8bnTEnr6CTgzODIh3rYFb1Ynv5Fx1ILefAnatCFnl7Y2jw+xqWkpOA4MLZwi67U/1IR0Nc1ERbQ5+pE2lSTcSrQeW7ngMItckFwbSYxqUdAR3V0eu0kO+y1IDclAeoy8R2Bq6l1rskVSMLdQlSMXWyIvto2uuNfTcZKgYqs991TlIDPvUt6y2NLp0vVPCyjEtl9SEiqXE6ueqL36qu9GJhPQHI/CXnmnLiNUOoDxwwQrQVTlWjtd0KXw2ZHmmfabGR2GGwTa6zUjCr7sK34xs8Os70M3YPJw7Q+uc+k0UWeflmeueRADgecBLQLf965P5dqcl2ypRocCjZBThVGxwTKaMxNP7kLLO2vG86CYbhvEPt3pO/kG+Dv7QP4CATi1uTIc1PwhukHErJT8rQ5fxQWSHna/u/RRaLTQuktu7G24beUVl6S0sEOA5arP0trX8tasx+AiN/ppgBXkr1vCDcDY7OsuDIJYCjj8="}, "revoked": []};
+    const form = document.getElementById("rform"), rin = document.getElementById("rin"), out = document.getElementById("rout"), warn = document.getElementById("rwarn");
+    const mk = (t, txt, cls) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
+    const LEVEL = ["No risk data", "Low", "Medium", "High"], BIG = ["—", "LOW", "MED", "HIGH"];
+    const NET = { bitcoin: "Bitcoin", ethereum: "Ethereum", tron: "Tron", arbitrum: "Arbitrum", optimism: "Optimism", polygon: "Polygon", base: "Base", avalanche: "Avalanche", evm: "Ethereum and compatible networks",
+      litecoin: "Litecoin", dogecoin: "Dogecoin", dash: "Dash", zcash: "Zcash", monero: "Monero", bitcoincash: "Bitcoin Cash", solana: "Solana" };
+    const KIND = { fact: "Fact", link: "Link", hypothesis: "Hypothesis", info: "Info" };
+    const CLASS = { A: "verifiable on-chain", B: "official document", C: "confirmed by independent sources", D: "inferred by a rule", E: "single third-party report", X: "disputed" };
+    const TX = { bitcoin: "https://mempool.space/tx/", ethereum: "https://etherscan.io/tx/", tron: "https://tronscan.org/#/transaction/", arbitrum: "https://arbiscan.io/tx/", optimism: "https://optimistic.etherscan.io/tx/", polygon: "https://polygonscan.com/tx/", base: "https://basescan.org/tx/", avalanche: "https://snowtrace.io/tx/", solana: "https://solscan.io/tx/" };
+    const secret = v => v.split(/\s+/).length >= 12 || /^(0x)?[0-9a-fA-F]{64}$/.test(v) || /^[5KL][1-9A-HJ-NP-Za-km-z]{50,51}$/.test(v) || /^[xyzt]prv/i.test(v) || /^[1-9A-HJ-NP-Za-km-z]{86,88}$/.test(v);
+    // must give exactly the database's normalised address (wcheck.model.normalize_address), or the lookup misses
+    const norm = v => /^(0x|bc1|ltc1)/i.test(v) ? v.toLowerCase() : /^(bitcoincash:)?[qp][02-9ac-hj-np-z]{41}$/i.test(v) ? "bitcoincash:" + v.toLowerCase().replace(/^bitcoincash:/, "") : v;
+    const B58R = "[1-9A-HJ-NP-Za-km-z]", KINDS = [["evm", /^0x[0-9a-f]{40}$/], ["bitcoin", new RegExp(`^(bc1[02-9ac-hj-np-z]{11,71}|[13]${B58R}{25,34})$`)],
+      ["tron", new RegExp(`^T${B58R}{33}$`)], ["litecoin", new RegExp(`^(ltc1[02-9ac-hj-np-z]{39,59}|[LM]${B58R}{33})$`)],
+      ["dogecoin", new RegExp(`^[DA9]${B58R}{33}$`)], ["dash", new RegExp(`^[X7]${B58R}{33}$`)], ["zcash", new RegExp(`^t[13]${B58R}{33}$`)],
+      ["monero", new RegExp(`^[48]${B58R}{94}(${B58R}{11})?$`)], ["bitcoincash", /^bitcoincash:[qp][02-9ac-hj-np-z]{41}$/],
+      ["solana", new RegExp(`^${B58R}{32,44}$`)]];
+    const kind = k => { for (const [n, re] of KINDS) if (re.test(k)) return n; return null; };
+    const te = new TextEncoder(), b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const hx = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+    const unhex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+    const cc = (...a) => { const n = a.reduce((s, x) => s + x.length, 0), o = new Uint8Array(n); let i = 0; a.forEach(x => { o.set(x, i); i += x.length; }); return o; };
+    const sha = async b => new Uint8Array(await crypto.subtle.digest("SHA-256", b));
+    const canon = v => {                     // RFC 8785 for the value types our statements use
+      if (v === null) return "null"; if (typeof v === "boolean") return String(v);
+      if (typeof v === "number") { if (!Number.isSafeInteger(v)) throw new Error("non-integer number in a signed statement"); return String(v); }
+      if (typeof v === "string") return JSON.stringify(v);
+      if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+      return "{" + Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}"; };
+    const keyId = async (alg, pub) => hx(await sha(cc(te.encode(alg + "\0"), pub)));
+    async function sigOk(alg, pub, sig, msg, ctx) {
+      if (alg === "ed25519") { const k = await crypto.subtle.importKey("raw", pub, { name: "Ed25519" }, false, ["verify"]); return crypto.subtle.verify({ name: "Ed25519" }, k, sig, cc(te.encode(ctx + "\0"), msg)); }
+      if (alg === "ml-dsa-65") return MLDSA.verify("ml-dsa-65", pub, msg, sig, te.encode(ctx));
+      return false; }
+    const ts = s => { if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(s)) throw new Error("bad time " + s); return Date.parse(s); };
+    async function verifyHead(head) {        // same rules as wcheck.rangeidx.verify_root + delegation.check_delegation
+      const st = head.statement, sigs = head.signatures || {}, req = TRUST.required, roots = {};
+      for (const [a, p] of Object.entries(TRUST.root)) roots[a] = b64(p);
+      if (st.format !== "7typx-range" || st.version !== 1) throw new Error("not a 7typx range index");
+      if (!head.certificate) throw new Error("database root has no working-key certificate");
+      const c = head.certificate, b = c.statement, cm = te.encode(canon(b));
+      if (b.format !== "7typx-key-delegation" || b.version !== 1 || b.purpose !== "dataset-signing") throw new Error("not a dataset-signing key certificate");
+      for (const a of req) { const pub = roots[a], s = c.signatures["root:" + a];
+        if (!pub || b.root[a] !== await keyId(a, pub) || !s || !await sigOk(a, pub, b64(s), cm, "7typx-wallet-check/key-delegation/v1")) throw new Error("certificate not signed by our root " + a + " key"); }
+      const work = {};
+      for (const a of req) { const w = b.work[a] && b64(b.work[a]), s = c.signatures["work:" + a];
+        if (!w || !s || !await sigOk(a, w, b64(s), cm, "7typx-wallet-check/key-delegation/v1")) throw new Error("working " + a + " key did not prove possession"); work[a] = w; }
+      const nb = ts(b.not_before), na = ts(b.not_after);
+      if (na - nb > 400 * 864e5) throw new Error("certificate validity is longer than allowed");
+      const did = hx(await sha(cc(te.encode("7typx-delegation-id/v1\0"), cm))).slice(0, 32);
+      if ((TRUST.revoked || []).includes(did)) throw new Error("working key certificate #" + b.serial + " was revoked");
+      const sa = ts(st.signed_at); if (sa < nb || sa > na) throw new Error("database signed outside the certificate validity");
+      if (Date.now() > na) throw new Error("working key certificate #" + b.serial + " expired " + b.not_after + "; this database is out of date");
+      const msg = te.encode(canon(st));
+      for (const a of req) { const s = sigs[a]; if (!s || !await sigOk(a, work[a], b64(s), msg, "7typx-wallet-check/range-root/v1")) throw new Error("database root not signed by our " + a + " key"); }
+      return { root: st.root, ph: st.prefix_hex, serial: b.serial, until: b.not_after.slice(0, 10), signed: st.signed_at.slice(0, 10) };
+    }
+    let DB = null;
+    const load = () => DB || (DB = (async () => {
+      const [info, head] = await Promise.all([fetch("risk/risk.json").then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))),
+                                               fetch("risk/range/range.json", { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))]);
+      const v = await verifyHead(head);
+      if (head.statement.db_version !== info.db_version) throw new Error("database files are from different versions");
+      return { info, v };
+    })().catch(e => { DB = null; throw e; }));
+    {                                     // proof column: verify the signed database once, after the page has settled
+      const st = document.getElementById("pv-state"), say = (cls, t) => { st.className = "meta pstat " + cls; st.lastElementChild.textContent = t; };
+      const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+      const go = () => { say("busy", "Checking signature…");
+        load().then(D => { set("pv-db", D.info.db_version); set("pv-n", D.info.addresses.toLocaleString("en-US"));
+          set("pv-key", "certificate #" + D.v.serial + ", valid until " + D.v.until);
+          say("ok", "Verified in your browser"); set("pv-note", "Database root signed " + D.v.signed + "; checked just now by code on this page against our root keys only."); })
+        .catch(e => { say("bad", "Not verified"); set("pv-note", "The signature check did not pass (" + e.message + "). Lookups will not show results from an unverified database."); });
+      };
+      addEventListener("load", () => setTimeout(() => "requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 2500 }) : go(), 400), { once: true });
+    }
+    async function lookup(k, D) {
+      const n = D.v.ph, h = hx(await sha(cc(te.encode("7typx-range/v1\0"), te.encode(k)))), p = h.slice(0, n);
+      const res = await fetch(D.info.range.base + p + ".json", { cache: "no-store" }); if (!res.ok) throw new Error("HTTP " + res.status);
+      const o = await res.json(); if (o.proof.length !== 4 * n) throw new Error("bad proof");
+      let x = await sha(cc(te.encode("7typx-range-leaf/v1\0" + p + "\0"), te.encode(o.data))), idx = parseInt(p, 16);
+      const tag = te.encode("7typx-range-node/v1\0");
+      for (const sib of o.proof) { const sb = unhex(sib); x = await sha(idx % 2 === 0 ? cc(tag, x, sb) : cc(tag, sb, x)); idx = Math.floor(idx / 2); }
+      if (hx(x) !== D.v.root) throw new Error("the server's answer does not match the signed database (tampered or outdated)");
+      const body = JSON.parse(o.data); if (body.p !== p) throw new Error("bucket mismatch");
+      return body.e[h.slice(n)] || null;
+    }
+    function ev(s) {
+      const d = mk("span", null, "rev");
+      if (/^https:\/\/\S+/.test(s)) { const u = s.split(/\s/)[0], a = mk("a", s); a.href = u; a.rel = "noopener noreferrer"; a.target = "_blank"; d.append(a); return d; }
+      const q = s.split(":"), base = TX[q[0]], tx = q[0] === "bitcoin" ? q[1] : q[3];
+      if (base && tx && /^(0x)?[0-9a-fA-F]{64}$/.test(tx)) { const a = mk("a", s); a.href = base + tx; a.rel = "noopener noreferrer"; a.target = "_blank"; d.append(a); return d; }
+      d.textContent = s; return d;
+    }
+    function one(r) {
+      const box = mk("div", null, "rnet");
+      box.append(mk("p", (NET[r.c] || r.c) + (r.s === "found" ? " · listed in the database" : " · not listed in the database"), "meta"));
+      const head = mk("div", null, "qhead"); head.append(mk("strong", BIG[r.l]), mk("span", r.l ? LEVEL[r.l] + " risk" : "No risk data found"));
+      box.append(head);
+      if (r.n) box.append(mk("p", r.n, "qpriv"));
+      for (const b of r.b) box.append(mk("p", "Funds blocked by the issuer: " + b, "qwarn"));
+      const main = r.r.filter(x => x[0] !== "info").sort((a, b) => b[1] - a[1]), info = r.r.filter(x => x[0] === "info");
+      const cols = mk("div", null, "qcols");
+      const blk = (t, el, wide) => { const d = mk("div", null, wide ? "wide" : null); d.append(mk("h3", t), el); return d; };
+      if (main.length) { const ul = mk("ul", null, "rwhy");
+        for (const x of main) { const li = mk("li"); li.append(mk("span", (KIND[x[0]] || x[0]) + (x[4] ? " · class " + x[4] + ", " + (CLASS[x[4]] || "") : ""), "tag"), x[2]); x[3].forEach(e => li.append(ev(e))); ul.append(li); }
+        cols.append(blk("Why", ul, true)); }
+      if (info.length) { const ul = mk("ul", null, "rwhy");
+        for (const x of info) { const li = mk("li", x[2]); x[3].slice(0, 1).forEach(e => li.append(ev(e))); ul.append(li); }
+        cols.append(blk("Does not change the level", ul, true)); }
+      const u = mk("ul", null, "lim"); r.u.forEach(t => u.append(mk("li", t))); cols.append(blk("What we do not know", u, true));
+      box.append(cols); return box;
+    }
+    let rid = 0;
+    function show(k) {
+      const id = ++rid, t = kind(k);
+      out.className = ""; warn.hidden = true;
+      if (!t) { out.replaceChildren(mk("p", "This does not look like a supported address. Supported: Bitcoin (1…, 3…, bc1…), Ethereum and EVM networks (0x… with 40 hex characters), Tron (T…), Solana; for sanctions only: Litecoin, Bitcoin Cash, Dogecoin, Dash, Zcash (t1…, t3…), Monero.")); relayoutSoon(); return; }
+      out.replaceChildren(mk("p", "Checking…", "meta"));
+      load().then(async D => {
+        const rs = await lookup(k, D); if (id !== rid) return;
+        const list = rs || D.info.notfound[t], top = Math.max(0, ...list.map(r => r.l));
+        out.className = "r" + top + " arrive";
+        const R = D.info.release;
+        const foot = mk("p", `Database ${D.info.db_version}, ${D.info.addresses.toLocaleString("en-US")} addresses. Root signed ${D.v.signed} by our working keys (certificate #${D.v.serial}, valid until ${D.v.until}) and verified in your browser. Release #${R.seq} in our public `, "meta qmeth");
+        const a = mk("a", "release log"); a.href = "risk/" + R.base + "releases.jsonl"; foot.append(a, ". Risk rules risk-1.1, no hidden weights.");
+        out.replaceChildren(mk("p", k, "mono qtype raddr"), ...list.map(one), mk("p", "Signature verified in your browser · Ed25519 + ML-DSA-65", "verified"), foot);
+        relayoutSoon();
+      }).catch(e => { if (id === rid) { out.className = ""; out.replaceChildren(mk("p", "Risk check not done: " + e.message + ". This is not a \"not found\" result.", "qwarn")); relayoutSoon(); } });
+    }
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const v = rin.value.trim(); warn.hidden = true;
+      if (!v) { rin.focus(); return; }
+      if (secret(v)) { rin.value = ""; out.replaceChildren(); out.className = ""; warn.hidden = false; relayoutSoon(); return; }
+      { const b = document.getElementById("rgo").getBoundingClientRect(); ripple(b.left + b.width / 2, b.top + b.height / 2, 1, 700); }
+      const k = norm(v);
+      if (!kind(k)) { show(k); return; }
+      ADDRCHECK.check(v).then(ok => ok ? show(k) : (out.replaceChildren(mk("p", "The checksum of this address is wrong, so it is probably mistyped or cut short. Copy it again from its source; never retype an address by hand.")), out.className = "", relayoutSoon()));
+    });
+    for (const b of form.querySelectorAll("[data-a]")) b.addEventListener("click", () => { rin.value = b.dataset.a; warn.hidden = true; show(b.dataset.a); });
+    rin.addEventListener("input", () => { if (secret(rin.value.trim())) { rin.value = ""; warn.hidden = false; out.replaceChildren(); out.className = ""; relayoutSoon(); } });
+    rin.addEventListener("focus", () => load().catch(() => {}), { once: true });
+  }
+
+  document.addEventListener("visibilitychange", () => { visible = !document.hidden; if (visible) kick(); });
+  let pend = 0;
+  let rs = 0; function relayoutSoon() { clearTimeout(rs); rs = setTimeout(() => { if (grids.length) layout(); }, 60); }
+  function relayout() { cancelAnimationFrame(pend); pend = requestAnimationFrame(layout); }
+  new ResizeObserver(relayout).observe(document.body);
+  addEventListener("resize", relayout);
+
+  function useData(list, isSynthetic) {
+    TX = list; synthetic = isSynthetic;
+    const src = document.getElementById("src");
+    if (isSynthetic) { src.textContent = "DEMO / SYNTHETIC HEX DATA"; sample.hidden = true; }
+    layout();
+    if (!reduce.matches && scrollY < VH / 2) {
+      introAt = performance.now() + 150; lastMove = introAt + INTRO; kick();
+      decode(src, src.textContent, 1100, "abcdefghijklmnopqrstuvwxyz0123456789");
+      setTimeout(relayout, 1600);           // text boxes move during the opening; measure again once settled
+    }
+  }
+  const ok = a => Array.isArray(a) && a.length > 0 && a.every(x => /^[0-9a-f]{64}$/.test(x));
+  Promise.all([fetch("data/block-840000-txids.json").then(r => r.ok ? r.json() : Promise.reject(r.status)),
+               document.fonts ? document.fonts.ready : 0])
+    .then(([list]) => { if (!ok(list)) throw new Error("bad data"); useData(list, false); })
+    .catch(() => {
+      const fake = []; for (let k = 0; k < 400; k++) { let s = ""; for (let j = 0; j < 64; j++) s += HEX[(seeded(k * 64 + j) * 16) | 0]; fake.push(s); }
+      useData(fake, true);
+    });
+}
+</script>
+<script>
+{
+  // Console tabs: two free checks in one box. Without this script both panels are shown one under the other.
+  const tabs = [...document.querySelectorAll(".tab")], con = document.getElementById("console");
+  const inp = { check: document.getElementById("qin"), risk: document.getElementById("rin") };
+  function select(t, focus) {
+    for (const x of tabs) { const on = x === t, p = document.getElementById(x.getAttribute("aria-controls"));
+      x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; p.hidden = !on; }
+    const id = t.getAttribute("aria-controls"), other = id === "check" ? "risk" : "check";
+    if (!inp[id].value && inp[other].value) inp[id].value = inp[other].value;
+    if (focus) t.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => select(t));
+    t.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); select(tabs[(i + d + tabs.length) % tabs.length], true); } });
+  });
+  con.classList.remove("no-tabs");
+  select(tabs[location.hash === "#risk" ? 1 : 0]);
+  addEventListener("hashchange", () => { if (location.hash === "#risk") select(tabs[1]); else if (location.hash === "#check") select(tabs[0]); });
+  // "check the same address in the other tab": shown once a result is on screen
+  for (const b of document.querySelectorAll(".swap")) {
+    const out = b.previousElementSibling;
+    new MutationObserver(() => { b.hidden = !out.querySelector(".qhead"); }).observe(out, { childList: true, subtree: true });
+    b.addEventListener("click", () => { const t = tabs[b.dataset.to === "r" ? 1 : 0], id = t.getAttribute("aria-controls");
+      inp[id].value = (id === "risk" ? inp.check : inp.risk).value; select(t); document.getElementById(id === "risk" ? "rgo" : "qgo").click(); con.scrollIntoView({ block: "start" }); });
+  }
+  // copy the root key fingerprint
+  const cp = document.getElementById("fpcopy");
+  if (navigator.clipboard) { cp.hidden = false;
+    cp.addEventListener("click", () => navigator.clipboard.writeText(document.getElementById("fp").textContent).then(() => { cp.textContent = "Copied"; setTimeout(() => cp.textContent = "Copy fingerprint", 1600); })); }
+}
+</script>
+<script>
+{
+  // Page motion: arrivals on scroll, counters, card spotlight, current section in the menu, scroll progress fallback.
+  // Everything here is decoration: without this script all content is shown as is.
+  const root = document.documentElement, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce && "IntersectionObserver" in window) {
+    const groups = new Map();
+    for (const e of document.querySelectorAll("[data-ar]")) {
+      const p = e.parentElement, n = groups.get(p) || 0; groups.set(p, n + 1);
+      e.style.setProperty("--i", Math.min(n, 6));
+    }
+    const fmt = n => Math.round(n).toLocaleString("en-US");
+    function count(el) {
+      const to = +el.dataset.count, t0 = performance.now(), dur = to > 1000 ? 1800 : 900;
+      const step = t => { const p = Math.min(1, (t - t0) / dur), k = 1 - Math.pow(1 - p, 4); el.textContent = fmt(to * k); if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }
+    const io = new IntersectionObserver(es => {
+      for (const en of es) if (en.isIntersecting) {
+        const e = en.target; e.classList.add("seen"); io.unobserve(e);
+        for (const c of e.querySelectorAll("[data-count]")) count(c);
+      }
+    }, { rootMargin: "0px 0px -10% 0px", threshold: .08 });
+    for (const e of document.querySelectorAll("[data-ar]")) io.observe(e);
+    root.classList.add("arrive-on");
+  }
+  // light that follows the pointer on cards
+  if (!reduce && matchMedia("(pointer: fine)").matches) {
+    for (const c of document.querySelectorAll(".card")) c.addEventListener("pointermove", e => {
+      const b = c.getBoundingClientRect();
+      c.style.setProperty("--mx", (e.clientX - b.left) + "px"); c.style.setProperty("--my", (e.clientY - b.top) + "px");
+    }, { passive: true });
+  }
+  // the section on screen is marked in the menu
+  const links = new Map([...document.querySelectorAll(".top nav a")].map(a => [a.getAttribute("href").slice(1), a]));
+  if ("IntersectionObserver" in window) {
+    const seen = new IntersectionObserver(es => {
+      for (const en of es) if (en.isIntersecting) for (const [id, a] of links) a.setAttribute("aria-current", id === en.target.id);
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    for (const id of links.keys()) { const s = document.getElementById(id); if (s) seen.observe(s); }
+  }
+  // scroll progress where CSS scroll timelines are not available
+  if (!reduce && !(window.CSS && CSS.supports("animation-timeline: scroll()"))) {
+    const bar = document.querySelector(".prog"); let q = 0;
+    const upd = () => { q = 0; const h = root.scrollHeight - innerHeight; bar.style.transform = `scaleX(${h > 0 ? Math.min(1, scrollY / h) : 0})`; };
+    addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(upd); }, { passive: true }); upd();
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+7TYPX root key ceremony
+time (UTC): 2026-12-07T10:01:02Z
+tool: wcheck 0.23.0, pyca/cryptography 51.0.1, Python 3.14.0
+system: Darwin 27.3.0 arm64
+private keys: 7TYPX-KEY v1 (scrypt N=2^20 r=8 p=1, AES-256-GCM)
+fingerprint: 7TYPX-SH59-WVU8-C4H9-LEQG-VVJ3-9GHM-QYDD-83AX
+key id ed25519: b857f0ff9861a9e9fba423f1b004482c6522ed0d5a678ba529b7d776923273d6
+key id ml-dsa-65: 9ec22e441246aeb2352e1950e1d43c7e9fe94db5a652959642fca2ba2fbeafe4
+sha256 ed25519.key: 382042c11011149f1158eddc320b573dbfe6140639639ae85f49b31273eb18da
+sha256 ed25519.pub: 63f698f60bcd4d2e6d106a6ac9db602230d940c3f9ad07db24f9d5c28afd0b8e
+sha256 ml-dsa-65.key: 43db5f1e6a0f8de424273bfd3c3e1a474ebb31036b9e0def7464d82dd45dd869
+sha256 ml-dsa-65.pub: f4ba8b28072557eb106dea7b05bc326eae9cba72529eae811ce0fe4ce0d90a31
+sha256 trust.json: c3f27e4a7b6a3278040f43e12e8c8e6455452791e8856f614332de5975c129ff
+copies (each read back, decrypted and test-signed): /Volumes/KEY2/7TYPX-ROOT
+The passphrase was typed at the keyboard; it was not printed or written anywhere by this program.
