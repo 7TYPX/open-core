@@ -51,10 +51,10 @@ SITE_EXCLUDE = {"site/build_quantum.py"}
 
 # Anything matching here aborts the build (checked on every public file).
 FORBIDDEN = [
-    (re.compile(rb"/home/[a-z]|/root/|/tmp/claude|/Users/[A-Za-z]"), "local path"),
+    (re.compile(rb"/home/[a-z]|/root/|/private/tmp/|/tmp/[a-z]+-[0-9]+/|/Users/[A-Za-z]"), "local path"),
     (re.compile(rb"gen-lang-client|06f37ab75ef1"), "account or project id"),
     (re.compile(rb"privaterelay|@7typx\.local"), "private e-mail"),
-    (re.compile(rb"Claude-Session|claude\.ai/code/session"), "session link"),
+    (re.compile(rb"[A-Za-z]+-Session: https?://|\.ai/code/session"), "session link"),
     (re.compile(rb"-----BEGIN [A-Z ]*PRIV" + rb"ATE KEY-----|7TYPX-KEY\x00"), "private key"),
     (re.compile(rb"autoscan|HYPOTHES|GRANT-DRAFT|TZ-v2|LETTER-DRAFT|recon-"), "internal document reference"),
     (re.compile(rb"[\xd0-\xd3][\x80-\xbf]"), "non-English text (Cyrillic)"),   # the public copy is English only
