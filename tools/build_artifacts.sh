@@ -19,7 +19,11 @@ S=$(mktemp -d)
 mkdir -p "$S/tools/core_oracle/src" "$S/corpus" "$S/fuzz_out"
 cp tools/diff_fuzz_script.py tools/calibrate.py tools/gen_wallet_corpus.py tools/gen_script_corpus.py tools/run_final.sh \
    tools/gen_edge_corpus.py tools/fuzz_api_contract.py tools/fuzz_internal.py tools/run_v14.sh \
-   tools/run_v13.sh tools/run_cov.sh tools/fill_r002.py "$S/tools/"
+   tools/run_v13.sh tools/run_cov.sh "$S/tools/"
+# fill_r002.py fills the report from the run statistics in the private repository and is not published.
+[ -f tools/fill_r002.py ] && cp tools/fill_r002.py "$S/tools/"
+# The published archives are attached to the GitHub Releases unchanged; this script needs fuzz_out/ from the
+# private repository, so a rebuild here is only possible after unpacking the published R-002 archive.
 cp tools/core_oracle/Cargo.toml tools/core_oracle/Cargo.lock "$S/tools/core_oracle/"
 cp tools/core_oracle/src/main.rs "$S/tools/core_oracle/src/"
 cp corpus/wallet_corpus.json corpus/script_corpus.json corpus/edge_corpus.json "$S/corpus/"

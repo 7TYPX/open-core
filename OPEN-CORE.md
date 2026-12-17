@@ -4,7 +4,7 @@ The rule: **anything a third party needs to check our claims is open; anything t
 Opening the checking side does not give away the business, because the value is in the data, the pipeline that
 builds it, the reviewed labels and the service, not in the code that checks a signature or reruns an experiment.
 
-## Open (planned public repository, MIT)
+## Open (this public repository)
 
 | Part | Why it is open | Source in this repository |
 |---|---|---|
@@ -15,7 +15,7 @@ builds it, the reviewed labels and the service, not in the code that checks a si
 | Root public keys, ceremony log, working-key certificates, revocations | the trust anchor | `wallet_check/root-keys/` |
 | Research standard STD-001 | how we work and what our labels mean | `STD-001-research-standard.md` |
 | The public site as served | it is public anyway; open source lets anyone compare the deployed hash | `site/` (without the data pipeline) |
-| Database release log (hashes of each signed snapshot, not the data) and its checker | proves a snapshot was not changed, back-dated or forked | `wallet_check/wcheck/tlog.py`; the log itself will be published with each release |
+| Database release log (hashes of each signed snapshot, not the data) and its checker | proves a snapshot was not changed, back-dated or forked | `wallet_check/wcheck/tlog.py`; the log itself is published in `verify/releases/` |
 
 ## Closed (stays in the private repository)
 
@@ -30,7 +30,7 @@ builds it, the reviewed labels and the service, not in the code that checks a si
 
 ## How the public copy is made
 
-`tools/build_public.sh OUT` builds the public tree **from an allowlist** (nothing enters unless named), renames
+`tools/build_public.py OUT` builds the public tree **from an allowlist** (nothing enters unless named), renames
 the verifier package to `typx_verify`, and refuses to finish if the tree contains a local path, an account or
 project id, a private key, or an internal file name. The public repository starts from that tree as one new
 commit; the private repository and its history stay as they are. Nothing is published without the owner's decision.

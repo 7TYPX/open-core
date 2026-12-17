@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+.venv/
+venv/
+
+# Rust oracle build output
+target/
+
+# Reproduction outputs and downloads (not part of the repository)
+rerun/
+rerun-*/
+dist/
+corpus/script_assets_test.json
+R-00*-artifacts*.tar.gz
+R-00*-artifacts*.tar.gz.sig.json
+
+# Editors and OS
+.DS_Store
+*.swp

@@ -1,0 +1,42 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the verifier and pytest
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ./verify pytest
+      - name: Run the verifier tests
+        working-directory: verify
+        run: python -m pytest -q -rs
+      - name: Check the published signatures
+        run: |
+          test "$(7typx-verify fingerprint verify/root-keys/2026-12-07)" = "7TYPX-SH59-WVU8-C4H9-LEQG-VVJ3-9GHM-QYDD-83AX"
+          7typx-verify file reports/REPORT-001-electrum-key-protection.md --trust verify/root-keys/2026-12-07
+          7typx-verify file reports/REPORT-002-electrum-script-interpreter.md --trust verify/root-keys/2026-12-07
+          7typx-verify file verify/releases/checkpoint.json --trust verify/root-keys/2026-12-07
+      - name: Check the R-001 experiment checksums
+        working-directory: experiments
+        run: sha256sum -c SHA256SUMS
